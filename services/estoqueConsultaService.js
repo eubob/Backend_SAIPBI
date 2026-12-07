@@ -10,7 +10,7 @@
  *   não valor contábil.
  */
 
-const { Op } = require("sequelize");
+const { Op, fn, col } = require("sequelize");
 const AppError = require("../utils/AppError");
 const {
   Produto,
@@ -24,6 +24,7 @@ const {
   ItemSaida,
   Cliente,
   MovimentacaoEstoque,
+  Usuario,
 } = require("../models");
 const regras = require("./regrasEstoqueService");
 const { validarPeriodo } = require("./comercialAnalyticsService");
@@ -89,9 +90,24 @@ async function quantidadeEmTransito(empresaId) {
   return mapa;
 }
 
+/**
+ * Saldo pelo razão (soma das movimentações) por produto. Serve para conferir o
+ * saldo guardado em produto.estoque_atual (F02-03): a consulta só aponta a
+ * divergência, nunca corrige o saldo.
+ */
+async function saldosRazao(empresaId) {
+  const linhas = await MovimentacaoEstoque.findAll({
+    attributes: ["produto_id", [fn("SUM", col("quantidade")), "total"]],
+    where: { empresa_id: empresaId },
+    group: ["produto_id"],
+    raw: true,
+  });
+  return new Map(linhas.map((l) => [l.produto_id, Number(l.total)]));
+}
+
 /** Posição atual por produto: saldo, trânsito, regras efetivas e status. */
 async function posicao(empresaId, { incluirInativos = false } = {}) {
-  const [produtos, padroes, transito] = await Promise.all([
+  const [produtos, padroes, transito, razao] = await Promise.all([
     Produto.findAll({
       where: { empresa_id: empresaId, ...(incluirInativos ? {} : { ativo: true }) },
       include: [
@@ -104,6 +120,7 @@ async function posicao(empresaId, { incluirInativos = false } = {}) {
             "estoque_minimo_padrao",
             "estoque_maximo_padrao",
             "estoque_seguranca_padrao",
+            "dias_cobertura_padrao",
           ],
         },
       ],
@@ -111,11 +128,13 @@ async function posicao(empresaId, { incluirInativos = false } = {}) {
     }),
     regras.padroesEmpresa(empresaId),
     quantidadeEmTransito(empresaId),
+    saldosRazao(empresaId),
   ]);
 
   return produtos.map((p) => {
     const regrasProduto = regras.resolverRegras(p, p.categoria, padroes);
     const saldo = Number(p.estoque_atual);
+    const saldoRazao = razao.get(p.id) || 0;
     return {
       id: p.id,
       nome: p.nome,
@@ -124,6 +143,9 @@ async function posicao(empresaId, { incluirInativos = false } = {}) {
       ativo: p.ativo,
       categoria: p.categoria ? { id: p.categoria.id, nome: p.categoria.nome } : null,
       saldo,
+      // Diferente de zero = saldo guardado não bate com o razão (pendência de qualidade).
+      saldo_razao: saldoRazao,
+      divergencia: saldo - saldoRazao,
       em_transito: transito.get(p.id) || 0,
       custo: Number(p.custo),
       valor_custo: reais(centavos(p.custo) * Math.max(saldo, 0)),
@@ -239,6 +261,8 @@ async function movimentacoes(empresaId, filtros = {}) {
           },
         ],
       },
+      // Autor dos lançamentos manuais (ajuste, saldo inicial).
+      { model: Usuario, as: "usuario", attributes: ["id", "nome"], paranoid: false },
     ],
     order: [
       ["data_hora", "DESC"],
@@ -262,6 +286,7 @@ async function movimentacoes(empresaId, filtros = {}) {
       saldo_anterior: m.saldo_apos - m.quantidade,
       saldo_apos: m.saldo_apos,
       motivo: m.motivo,
+      usuario: m.usuario ? { id: m.usuario.id, nome: m.usuario.nome } : null,
       origem: origemMovimento(m),
     })),
   };
@@ -345,6 +370,7 @@ async function resumo(empresaId) {
     valor_estoque_custo: reais(itens.reduce((t, p) => t + centavos(p.valor_custo), 0)),
     abaixo_minimo: contar("ABAIXO_MINIMO"),
     sem_estoque: contar("SEM_ESTOQUE"),
+    divergentes: itens.filter((p) => p.divergencia !== 0).length,
     acima_maximo: contar("ACIMA_MAXIMO"),
     compras_pendentes: comprasPendentes,
     mes: {
@@ -363,4 +389,4 @@ async function resumo(empresaId) {
   };
 }
 
-module.exports = { posicao, movimentacoes, resumo };
+module.exports = { posicao, movimentacoes, resumo, saldosRazao };

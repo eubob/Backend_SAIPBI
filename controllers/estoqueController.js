@@ -1,6 +1,7 @@
 "use strict";
 
 const consulta = require("../services/estoqueConsultaService");
+const sugestaoCompra = require("../services/sugestaoCompraService");
 
 // Leituras do módulo de estoque. Operações que alteram saldo entram na F03.
 const responder = (fn) => async (req, res, next) => {
@@ -17,4 +18,5 @@ module.exports = {
     consulta.posicao(empresaId, { incluirInativos: q.inativos === "true" }),
   ),
   movimentacoes: responder(consulta.movimentacoes),
+  sugestoesCompra: responder((empresaId) => sugestaoCompra.sugestoes(empresaId)),
 };

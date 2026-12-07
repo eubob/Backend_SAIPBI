@@ -433,3 +433,179 @@ test("AppError confiável é exposto; status/message de erro arbitrário são oc
   });
   assert.equal(forwarded, error);
 });
+
+// =========================
+// Assistente de estoque com IA
+// =========================
+
+const consultaEstoque = require("../../services/estoqueConsultaService");
+const estoqueIA = require("../../services/estoqueIAService");
+const sugestaoCompra = require("../../services/sugestaoCompraService");
+const sugestaoVazia = async () => ({ itens: [], proximas_reposicoes: [] });
+
+const regra = (valor, origem) => ({ valor, origem });
+const posicaoSimulada = [
+  {
+    id: 7,
+    nome: "Água 500ml",
+    sku: "DEV-7",
+    unidade: "un",
+    categoria: { id: 1, nome: "Bebidas" },
+    saldo: 0,
+    em_transito: 0,
+    status: "SEM_ESTOQUE",
+    regras_estoque: {
+      minimo: regra(10, "PRODUTO"),
+      maximo: regra(null, null),
+      seguranca: regra(5, "EMPRESA"),
+    },
+  },
+  {
+    id: 8,
+    nome: "Suco 1L",
+    sku: "DEV-8",
+    unidade: "un",
+    categoria: null,
+    saldo: 40,
+    em_transito: 0,
+    status: "NORMAL",
+    regras_estoque: {
+      minimo: regra(10, "CATEGORIA"),
+      maximo: regra(null, null),
+      seguranca: regra(0, "EMPRESA"),
+    },
+  },
+];
+const resumoSimulado = {
+  atualizado_em: "2026-12-06T12:00:00.000Z",
+  produtos_ativos: 2,
+  saldo_por_unidade: [{ unidade: "un", quantidade: 40 }],
+  valor_estoque_custo: 120,
+  abaixo_minimo: 0,
+  sem_estoque: 1,
+  acima_maximo: 0,
+  compras_pendentes: 0,
+  mes: { inicio: "2026-12-01", recebimentos: 0, valor_recebido: 0, vendas: 3 },
+  valor_por_categoria: [{ categoria: "Bebidas", valor: 0 }],
+};
+
+test("IA de estoque: Operador recebe 403 no contexto e na pergunta", async () => {
+  assert.equal((await request("/api/v1/ia/estoque/contexto", { user: 3 })).status, 403);
+  const result = await request("/api/v1/ia/estoque/perguntar", {
+    method: "POST",
+    body: { pergunta: "Teste" },
+    user: 3,
+  });
+  assert.equal(result.status, 403);
+});
+
+test("IA de estoque: pergunta longa ou histórico inválido retornam 400 sem consultar o banco", async () => {
+  const resumo = mock.method(consultaEstoque, "resumo", async () => resumoSimulado);
+  for (const body of [
+    { pergunta: "x".repeat(501) },
+    { pergunta: 123 },
+    { historico: "texto" },
+    { historico: [{ pergunta: "a" }] },
+  ]) {
+    const result = await request("/api/v1/ia/estoque/perguntar", { method: "POST", body, user: 2 });
+    assert.equal(result.status, 400, JSON.stringify(body));
+  }
+  assert.equal(resumo.mock.callCount(), 0);
+});
+
+test("IA de estoque: contexto usa a empresa autenticada e prioriza produtos em atenção", async () => {
+  const empresas = [];
+  mock.method(consultaEstoque, "resumo", async (empresaId) => {
+    empresas.push(empresaId);
+    return resumoSimulado;
+  });
+  mock.method(consultaEstoque, "posicao", async (empresaId) => {
+    empresas.push(empresaId);
+    return posicaoSimulada;
+  });
+  mock.method(sugestaoCompra, "sugestoes", async (empresaId) => {
+    empresas.push(empresaId);
+    return { itens: [], proximas_reposicoes: [] };
+  });
+  const result = await request("/api/v1/ia/estoque/contexto", { user: 2 });
+  assert.equal(result.status, 200);
+  assert.deepEqual(empresas, [10, 10, 10]);
+  assert.deepEqual(result.data.produtos_em_atencao.map((p) => p.id), [7]);
+  assert.equal(result.data.indicadores.abaixo_seguranca, 1);
+  assert.ok(result.data.limitacoes.length > 0);
+});
+
+test("IA de estoque: sem chave do provedor responde 503 sem chamar a rede externa", async () => {
+  const chave = process.env.OPENROUTER_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
+  mock.method(consultaEstoque, "resumo", async () => resumoSimulado);
+  mock.method(consultaEstoque, "posicao", async () => posicaoSimulada);
+  mock.method(sugestaoCompra, "sugestoes", sugestaoVazia);
+  try {
+    const result = await request("/api/v1/ia/estoque/perguntar", { method: "POST", body: {}, user: 1 });
+    assert.equal(result.status, 503);
+    assert.match(result.data.mensagem, /OpenRouter não configurado/);
+  } finally {
+    if (chave !== undefined) process.env.OPENROUTER_API_KEY = chave;
+  }
+});
+
+test("IA de estoque: resposta do provedor é validada e ids fora do contexto são descartados", async () => {
+  const chave = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "chave-de-teste";
+  mock.method(consultaEstoque, "resumo", async () => resumoSimulado);
+  mock.method(consultaEstoque, "posicao", async () => posicaoSimulada);
+  mock.method(sugestaoCompra, "sugestoes", sugestaoVazia);
+  const fetchOriginal = globalThis.fetch;
+  let enviado;
+  mock.method(globalThis, "fetch", async (url, opcoes) => {
+    if (!String(url).startsWith("https://openrouter.ai/")) return fetchOriginal(url, opcoes);
+    enviado = JSON.parse(opcoes.body);
+    return new Response(
+      JSON.stringify({
+        model: "modelo-teste",
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                resposta: "Água 500ml está sem estoque.",
+                pontosDeAtencao: ["Produto 7 zerado"],
+                acoesSugeridas: [{ titulo: "Revisar", justificativa: "Saldo zero", prioridade: "URGENTE" }],
+                produtosCitados: [7, 999],
+                limitacoes: [],
+              }),
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  });
+  try {
+    const result = await request("/api/v1/ia/estoque/perguntar", {
+      method: "POST",
+      body: {
+        pergunta: "O que está zerado?",
+        historico: [{ pergunta: "Oi", resposta: "Olá" }],
+      },
+      user: 2,
+    });
+    assert.equal(result.status, 200);
+    assert.equal(result.data.analise.resposta, "Água 500ml está sem estoque.");
+    assert.deepEqual(result.data.analise.produtosCitados, [7]);
+    assert.equal(result.data.analise.acoesSugeridas[0].prioridade, "MEDIA");
+    assert.equal(result.data.modelo, "modelo-teste");
+    // system + contexto + 2 do histórico + pergunta atual
+    assert.equal(enviado.messages.length, 5);
+    assert.match(enviado.messages.at(-1).content, /O que está zerado\?/);
+  } finally {
+    if (chave === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = chave;
+  }
+});
+
+test("IA de estoque: validador rejeita resposta sem texto e entrada vazia usa pergunta padrão", () => {
+  assert.equal(estoqueIA.validarRespostaEstoque({ resposta: "  " }), null);
+  assert.equal(estoqueIA.validarRespostaEstoque([]), null);
+  assert.equal(estoqueIA.validarEntrada({}).pergunta, estoqueIA.PERGUNTA_PADRAO);
+});

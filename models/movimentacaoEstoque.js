@@ -20,6 +20,10 @@ module.exports = (sequelize) => {
         foreignKey: "item_saida_id",
         as: "item_saida",
       });
+      MovimentacaoEstoque.belongsTo(models.Usuario, {
+        foreignKey: "usuario_id",
+        as: "usuario",
+      });
     }
   }
 
@@ -53,6 +57,10 @@ module.exports = (sequelize) => {
       item_entrada_id: { type: DataTypes.INTEGER.UNSIGNED },
       item_saida_id: { type: DataTypes.INTEGER.UNSIGNED },
       motivo: { type: DataTypes.STRING(255) },
+      // Autor do lançamento manual (NULL nos automáticos e nos antigos).
+      usuario_id: { type: DataTypes.INTEGER.UNSIGNED },
+      // Evita lançar duas vezes o mesmo ajuste; única por empresa.
+      chave_idempotencia: { type: DataTypes.STRING(64) },
     },
     {
       sequelize,

@@ -11,6 +11,7 @@
     "db:seed:dev:undo": "sequelize db:seed:undo:all --seeders-path seeders/dev",
     "db:reset": "sequelize db:migrate:undo:all && sequelize db:migrate && sequelize db:seed:all",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:isolamento": "node --test --test-concurrency=1 \"tests/integration/*.test.js\"",
     "lint": "node scripts/check-syntax.js"
   },
   "dependencies": {

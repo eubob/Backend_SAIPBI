@@ -30,6 +30,12 @@ const REGRAS = {
     categoria: "estoque_seguranca_padrao",
     parametro: "ESTOQUE.ESTOQUE_SEGURANCA_PADRAO",
   },
+  // Dias de estoque que a compra deve cobrir (sugestão de compra).
+  cobertura: {
+    produto: "dias_cobertura",
+    categoria: "dias_cobertura_padrao",
+    parametro: "ESTOQUE.DIAS_COBERTURA_PADRAO",
+  },
 };
 
 const CHAVES_PADRAO_EMPRESA = Object.values(REGRAS)

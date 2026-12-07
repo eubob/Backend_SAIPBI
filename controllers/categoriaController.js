@@ -8,6 +8,7 @@ const CAMPOS_PADRAO = [
   "estoque_minimo_padrao",
   "estoque_maximo_padrao",
   "estoque_seguranca_padrao",
+  "dias_cobertura_padrao",
 ];
 
 async function garantirNomeDisponivel(empresaId, nome, categoriaId, transaction) {

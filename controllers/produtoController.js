@@ -12,11 +12,12 @@ const ATRIBUTOS_CATEGORIA = [
   "estoque_minimo_padrao",
   "estoque_maximo_padrao",
   "estoque_seguranca_padrao",
+  "dias_cobertura_padrao",
 ];
 const includeCategoria = [
   { model: Categoria, as: "categoria", attributes: ATRIBUTOS_CATEGORIA },
 ];
-const CAMPOS_REGRA = ["estoque_minimo", "estoque_maximo", "estoque_seguranca"];
+const CAMPOS_REGRA = ["estoque_minimo", "estoque_maximo", "estoque_seguranca", "dias_cobertura"];
 
 async function buscarCategoriaAtiva(id, empresaId, transaction) {
   const categoria = await Categoria.findOne({

@@ -1,6 +1,7 @@
 const { Router } = require("express");
 
 const authMiddleware = require("../middlewares/auth");
+const auditar = require("../middlewares/auditar");
 
 const authRoutes = require("./login");
 const userRoutes = require("./user");
@@ -14,21 +15,29 @@ const parametroRoutes = require("./parametros");
 const relatorioIARoutes = require("./relatorioIA");
 const estoqueRoutes = require("./estoque");
 const vendaRoutes = require("./vendas");
+const compraRoutes = require("./compras");
+const alertaRoutes = require("./alertas");
+const auditoriaRoutes = require("./auditoria");
 
 const routes = Router();
 
 routes.use("/auth", authRoutes);
 routes.use(authMiddleware);
-routes.use("/usuarios", userRoutes);
+// Escritas de cadastro e compras entram na trilha de auditoria (FEAT 06).
+// Estoque audita na própria transação (services/movimentacaoService.js).
+routes.use("/usuarios", auditar("USUARIO"), userRoutes);
 routes.use("/perfis", perfilRoutes);
-routes.use("/empresa", empresaRoutes);
-routes.use("/categorias", categoriaRoutes);
-routes.use("/clientes", clienteRoutes);
-routes.use("/fornecedores", fornecedorRoutes);
-routes.use("/produtos", produtoRoutes);
-routes.use("/parametros", parametroRoutes);
+routes.use("/empresa", auditar("EMPRESA"), empresaRoutes);
+routes.use("/categorias", auditar("CATEGORIA", "categoria"), categoriaRoutes);
+routes.use("/clientes", auditar("CLIENTE", "cliente"), clienteRoutes);
+routes.use("/fornecedores", auditar("FORNECEDOR", "fornecedor"), fornecedorRoutes);
+routes.use("/produtos", auditar("PRODUTO", "produto"), produtoRoutes);
+routes.use("/parametros", auditar("PARAMETRO"), parametroRoutes);
 routes.use("/estoque", estoqueRoutes);
 routes.use("/vendas", vendaRoutes);
+routes.use("/compras", auditar("COMPRA"), compraRoutes);
+routes.use("/alertas", alertaRoutes);
+routes.use("/auditoria", auditoriaRoutes);
 routes.use("/ia", relatorioIARoutes);
 
 module.exports = routes;

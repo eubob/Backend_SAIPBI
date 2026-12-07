@@ -7,6 +7,8 @@ const integer = (min = 1, max = 4294967295) => ({ type: "integer", min, max });
 const INT_MAX = 2147483647;
 // Quantidade de regra de estoque: NULL herda do nível acima; zero é explícito.
 const regraEstoque = { ...integer(0, INT_MAX), nullable: true };
+// Dias de cobertura: NULL herda; 1 a 365 dias.
+const diasCobertura = { ...integer(1, 365), nullable: true };
 const money = { type: "decimal", min: 0.01, max: 9999999999.99 };
 const boolean = { type: "boolean" };
 const email = { ...text(100), email: true };
@@ -40,6 +42,7 @@ const schemas = {
       estoque_minimo_padrao: regraEstoque,
       estoque_maximo_padrao: regraEstoque,
       estoque_seguranca_padrao: regraEstoque,
+      dias_cobertura_padrao: diasCobertura,
     },
   },
   cliente: {
@@ -72,6 +75,7 @@ const schemas = {
       estoque_minimo: regraEstoque,
       estoque_maximo: regraEstoque,
       estoque_seguranca: regraEstoque,
+      dias_cobertura: diasCobertura,
       ativo: boolean,
     },
   },

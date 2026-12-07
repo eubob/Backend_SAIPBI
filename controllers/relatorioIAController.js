@@ -2,6 +2,7 @@
 
 const { obterContextoComercial } = require("../services/contextoIAService");
 const { gerarAnalise } = require("../services/openRouterService");
+const estoqueIA = require("../services/estoqueIAService");
 
 async function contexto(req, res, next) {
   try {
@@ -39,4 +40,20 @@ async function relatorio(req, res, next) {
   }
 }
 
-module.exports = { contexto, relatorio };
+async function contextoEstoque(req, res, next) {
+  try {
+    return res.json(await estoqueIA.obterContextoEstoque(req.auth.empresaId));
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+async function perguntarEstoque(req, res, next) {
+  try {
+    return res.json(await estoqueIA.perguntar(req.auth.empresaId, req.body));
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+module.exports = { contexto, relatorio, contextoEstoque, perguntarEstoque };

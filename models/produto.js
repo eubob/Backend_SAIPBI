@@ -90,6 +90,13 @@ module.exports = (sequelize) => {
         defaultValue: null,
         validate: { min: 0 },
       },
+      // NULL herda da categoria/empresa (ver regrasEstoqueService).
+      dias_cobertura: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        defaultValue: null,
+        validate: { min: 1, max: 365 },
+      },
       // Cache do saldo. Fonte de verdade = soma de movimentacao_estoque.
       estoque_atual: {
         type: DataTypes.INTEGER,

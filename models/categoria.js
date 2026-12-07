@@ -40,6 +40,11 @@ module.exports = (sequelize) => {
         allowNull: true,
         validate: { min: 0 },
       },
+      dias_cobertura_padrao: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        validate: { min: 1, max: 365 },
+      },
       ativo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
     {

@@ -64,7 +64,12 @@ function erroDoProvedor(status) {
   return new AppError(502, "Provedor de IA indisponível no momento.");
 }
 
-async function gerarAnalise(contexto) {
+/**
+ * Chamada única ao OpenRouter, reaproveitada pelos domínios comercial e de
+ * estoque. A chave fica somente no servidor; a resposta precisa ser JSON e
+ * passar pelo validador do domínio antes de chegar ao cliente.
+ */
+async function chamarModelo({ promptSistema, mensagens, validar, maxTokens = 1200, erroFormato }) {
   const chave = process.env.OPENROUTER_API_KEY;
   if (!chave) throw new AppError(503, "OpenRouter não configurado no servidor.");
 
@@ -81,40 +86,43 @@ async function gerarAnalise(contexto) {
       body: JSON.stringify({
         model: modeloConfigurado(),
         temperature: 0.1,
-        max_tokens: 1200,
+        max_tokens: maxTokens,
         response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: PROMPT_SISTEMA },
-          { role: "user", content: JSON.stringify(contexto) },
-        ],
+        messages: [{ role: "system", content: promptSistema }, ...mensagens],
       }),
     });
     if (!resposta.ok) throw erroDoProvedor(resposta.status);
 
     const payload = await resposta.json();
     const conteudo = payload.choices?.[0]?.message?.content;
-    let relatorio = null;
+    let resultado = null;
     if (typeof conteudo === "string") {
       try {
-        relatorio = validarRelatorio(JSON.parse(conteudo));
+        resultado = validar(JSON.parse(conteudo));
       } catch {
-        relatorio = null;
+        resultado = null;
       }
     }
-    if (!relatorio)
-      throw new AppError(
-        502,
-        "A IA retornou um relatório fora do formato esperado.",
-      );
-    return { relatorio, modelo: payload.model || modeloConfigurado() };
+    if (!resultado) throw new AppError(502, erroFormato);
+    return { resultado, modelo: payload.model || modeloConfigurado() };
   } catch (erro) {
     if (erro instanceof AppError) throw erro;
     if (erro.name === "AbortError")
       throw new AppError(504, "Tempo limite da IA excedido.");
-    throw new AppError(502, "Não foi possível gerar o relatório de IA.");
+    throw new AppError(502, "Não foi possível obter a resposta da IA.");
   } finally {
     clearTimeout(timer);
   }
 }
 
-module.exports = { gerarAnalise, validarRelatorio };
+async function gerarAnalise(contexto) {
+  const { resultado, modelo } = await chamarModelo({
+    promptSistema: PROMPT_SISTEMA,
+    mensagens: [{ role: "user", content: JSON.stringify(contexto) }],
+    validar: validarRelatorio,
+    erroFormato: "A IA retornou um relatório fora do formato esperado.",
+  });
+  return { relatorio: resultado, modelo };
+}
+
+module.exports = { chamarModelo, gerarAnalise, validarRelatorio };
