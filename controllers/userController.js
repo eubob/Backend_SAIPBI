@@ -1,6 +1,8 @@
 "use strict";
 
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const authConfig = require("../config/auth");
 const AppError = require("../utils/AppError");
 const { Usuario, Perfil, Empresa, sequelize } = require("../models");
 
@@ -204,4 +206,38 @@ module.exports = {
   criarUsuario,
   atualizarUsuario,
   alterarStatusUsuario,
+};
+
+// Duração do acesso simulado (somente leitura).
+const SIMULACAO_DURACAO = "1h";
+
+/**
+ * POST /usuarios/:id/simular (Administrador): emite um token para ver o
+ * sistema como outro usuário da mesma empresa, somente leitura. O middleware
+ * de autenticação recusa qualquer escrita feita com esse token. A auditoria
+ * registra o início (middleware auditar).
+ */
+module.exports.simularUsuario = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (id === req.auth.usuarioId) throw new AppError(409, "Você já está na sua própria conta.");
+    const alvo = await buscarUsuarioSeguro(id, req.auth.empresaId);
+    if (!alvo) throw new AppError(404, "Usuário não encontrado.");
+    if (!alvo.ativo) throw new AppError(409, "Usuário inativo: reative-o antes de simular o acesso.");
+    if (alvo.perfil?.nome === ADMINISTRADOR)
+      throw new AppError(409, "Não é possível simular outro Administrador: ele já tem os mesmos acessos que você.");
+    if (req.auth.simulacao) throw new AppError(409, "Encerre a simulação atual antes de iniciar outra.");
+
+    const token = jwt.sign({ id: alvo.id, simulacao: { por: req.auth.usuarioId } }, authConfig.jwt.secret, {
+      expiresIn: SIMULACAO_DURACAO,
+    });
+    return res.status(200).json({
+      id: alvo.id,
+      token,
+      usuario: { id: alvo.id, nome: alvo.nome, perfil: alvo.perfil?.nome },
+      expira_em: new Date(jwt.decode(token).exp * 1000),
+    });
+  } catch (error) {
+    return next(error);
+  }
 };

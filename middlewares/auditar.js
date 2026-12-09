@@ -24,6 +24,7 @@ const VERBO = {
   STATUS: "alterou o status de",
   "DA-SUGESTAO": "gerou pela sugestão",
   FORNECEDORES: "alterou fornecedores de",
+  SIMULAR: "iniciou acesso somente leitura como o",
 };
 
 const ROTULO = {

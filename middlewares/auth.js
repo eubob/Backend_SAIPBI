@@ -47,6 +47,23 @@ module.exports = async (req, res, next) => {
       perfil: usuario.perfil.nome,
     };
 
+    // Simulação: um Administrador vê o sistema como outro usuário, só leitura.
+    if (decoded.simulacao) {
+      const admin = await Usuario.findOne({
+        where: { id: decoded.simulacao.por, empresa_id: usuario.empresa_id, ativo: true },
+        attributes: ["id", "nome"],
+        include: [{ model: Perfil, as: "perfil", attributes: ["nome"] }],
+      });
+      if (!admin || admin.perfil?.nome !== "Administrador")
+        return res.status(401).json({ mensagem: "Simulação encerrada: o administrador não tem mais acesso." });
+      req.auth.simulacao = { porUsuarioId: admin.id, porNome: admin.nome, expiraEm: new Date(decoded.exp * 1000) };
+      if (!["GET", "HEAD", "OPTIONS"].includes(req.method))
+        return res.status(403).json({
+          mensagem: "Modo de simulação: somente leitura. Volte para a sua conta para fazer alterações.",
+          simulacao: true,
+        });
+    }
+
     return next();
   } catch (error) {
     if (

@@ -7,6 +7,8 @@ const router = Router();
 router.param("id", validateId);
 
 router.use(authorize("Administrador"));
+// Simular acesso (somente leitura); antes da validação de corpo do cadastro.
+router.post("/:id/simular", userController.simularUsuario);
 router.use(validateRequest("usuario"));
 router.get("/", userController.listarUsuarios);
 router.get("/:id", userController.buscarUsuarioPorId);

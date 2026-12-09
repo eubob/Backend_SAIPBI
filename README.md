@@ -110,3 +110,32 @@ A tabela `auditoria` (migration `20261207130000-auditoria-e-autoria-movimentacao
 O script de integração assina JWTs localmente usando a configuração do servidor e não testa senha/login. Não usar sua evidência como substituto de E2E completo; o isolamento A/B real é coberto por `npm run test:isolamento`.
 
  Schema observado: [database.dbml](database.dbml). O SQL gerado em evidências serve para validar sintaxe DBML; CHECKs/defaults/colunas geradas em notas impedem tratá-lo como dump fiel para restauração.
+
+### Relatório comercial
+
+`GET /vendas/relatorio?inicio&fim` (Administrador e Gestor; sem datas, últimos 30 dias; até 366 dias) alimenta a Visão Geral Comercial, Vendas por Período e Desempenho por Vendedor. Traz indicadores do período (vendas registradas, faturamento bruto, ticket médio, clientes identificados, estornos à parte), a comparação com o período anterior de mesmo tamanho, o faturamento de cada dia (dias sem venda zerados), vendedores (usuário que registrou a venda; não há cadastro de vendedores nem metas), os 10 produtos e os 5 clientes de maior faturamento e as últimas vendas. A tela de Pedidos, que era só demonstração, foi removida: no sistema a venda registrada é o pedido.
+
+`GET /vendas/abc?dimensao=PRODUTO|CLIENTE|VENDEDOR&inicio&fim` (Administrador e Gestor) é a Curva ABC comercial: classifica pelo faturamento das vendas registradas, com os mesmos limites da curva de estoque (`ANALYTICS.ABC_LIMITE_A/B`) e a mesma janela padrão (`ANALYTICS.JANELA_HISTORICO_DIAS`). Só entra quem teve venda no período; vendas sem cliente (ou sem usuário) ficam fora da curva e aparecem em `nao_identificado`.
+
+### Estilo das respostas da IA
+
+Os três usos da IA (relatório comercial, assistente de estoque e explicação de recomendação) recebem as mesmas regras de redação de `services/iaEstilo.js`: frases curtas e diretas, números citados com unidade ou em reais, ações começando por verbo, listas da maior para a menor prioridade e no máximo dois trechos grifados com `**negrito**`. O front exibe esses trechos grifados e destaca a recomendação principal.
+
+### Simular acesso (somente leitura)
+
+`POST /usuarios/:id/simular` (Administrador) devolve um token de 1 hora para ver o sistema como outro usuário ativo da mesma empresa (Gestor ou Operador). Com esse token o usuário é o simulado, com as permissões dele, mas o middleware de autenticação recusa qualquer escrita (só GET) com 403. `/auth/me` informa `simulacao` (quem simula e quando expira). O token deixa de valer se o Administrador for inativado ou perder o perfil. O início fica na auditoria (`USUARIO.SIMULAR`).
+
+### Inventário por contagem
+
+Tabelas `inventario` e `item_inventario` (migration `20261211120000-inventario`). Rotas em `/inventarios`:
+
+| Rota | Quem | O que faz |
+|---|---|---|
+| `GET /inventarios`, `GET /inventarios/:id` | todos | Lista e detalhe. Com o inventário aberto, o Operador recebe a contagem cega (sem saldo do sistema, diferença ou acurácia). |
+| `POST /inventarios` | gestão | Abre com `escopo` TODOS, CATEGORIA (`categoria_id`) ou PRODUTOS (`produto_ids`). Um aberto por empresa (índice único). |
+| `POST /inventarios/:id/contagens` | todos | `{ itens: [{ produto_id, quantidade }] }`. Guarda o saldo do sistema no momento da contagem. |
+| `POST /inventarios/:id/decisoes` | gestão | `{ itens: [{ produto_id, decisao: APROVAR \| MANTER \| RECONTAR }] }`. Aprovar lança `contada − saldo na contagem` como ajuste com motivo Contagem (chave idempotente por item), sobre o saldo atual. Erros por item voltam em `erros`. |
+| `POST /inventarios/:id/fechar` | gestão | Exige decisão em toda contagem; não contados viram NAO_CONTADO. Grava o resumo: acurácia (% de contagens iguais ao sistema), diferença em unidades e em valor de custo. |
+| `POST /inventarios/:id/cancelar` | gestão | Só sem ajuste aprovado; não mexe no estoque. |
+
+Cada passo fica na auditoria (`INVENTARIO.ABRIR`, `CONTAR`, `DECIDIR`, `FECHAR`, `CANCELAR`).

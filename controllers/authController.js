@@ -104,6 +104,13 @@ module.exports = {
         },
         perfil: usuario.perfil,
         empresa: usuario.empresa,
+        simulacao: req.auth.simulacao
+          ? {
+              por: { id: req.auth.simulacao.porUsuarioId, nome: req.auth.simulacao.porNome },
+              expira_em: req.auth.simulacao.expiraEm,
+              somente_leitura: true,
+            }
+          : null,
       });
     } catch (error) {
       return next(error);

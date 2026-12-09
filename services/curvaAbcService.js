@@ -22,7 +22,7 @@
 
 const { Op } = require("sequelize");
 const AppError = require("../utils/AppError");
-const { Produto, Categoria, Saida, ItemSaida, ParametroSistema } = require("../models");
+const { Produto, Categoria, Saida, ItemSaida, ParametroSistema, Cliente, Usuario } = require("../models");
 const { posicao } = require("./estoqueConsultaService");
 const { DEFINICOES } = require("../config/parametros");
 const { DIA_MS, isoDia, diferencaDias, validarDataISO } = require("../utils/datas");
@@ -180,4 +180,136 @@ async function curva(empresaId, filtros = {}, agora = new Date()) {
   };
 }
 
-module.exports = { curva, CRITERIOS };
+// ---------------------------------------------------------------------------
+// Curva ABC comercial: produtos, clientes ou vendedores pelo faturamento
+// ---------------------------------------------------------------------------
+
+const DIMENSOES = ["PRODUTO", "CLIENTE", "VENDEDOR"];
+const pct = (parte, total) => (total ? Math.round((parte / total) * 10000) / 100 : 0);
+
+/**
+ * Mesma regra de classes da curva de estoque, aplicada ao faturamento das
+ * vendas REGISTRADAS do período. Só entra quem vendeu ou comprou no período.
+ * Vendas sem cliente (ou sem usuário) não são uma entidade: ficam fora da
+ * classificação e aparecem em `nao_identificado`.
+ */
+async function curvaComercial(empresaId, filtros = {}, agora = new Date()) {
+  const dimensao = (filtros.dimensao || "PRODUTO").toUpperCase();
+  if (!DIMENSOES.includes(dimensao)) throw new AppError(400, `dimensao deve ser uma de: ${DIMENSOES.join(", ")}.`);
+  const p = await parametros(empresaId);
+  if (!(p.limiteA < p.limiteB))
+    throw new AppError(409, "Os limites da curva ABC estão inválidos: o limite A deve ser menor que o B (Parâmetros).");
+  const per = periodo(filtros, p.janela, agora);
+
+  const vendas = await Saida.findAll({
+    where: {
+      empresa_id: empresaId,
+      tipo: "VENDA",
+      status: "REGISTRADA",
+      data_hora: {
+        [Op.gte]: new Date(`${per.inicio}T00:00:00Z`),
+        [Op.lt]: new Date(Date.parse(`${per.fim}T00:00:00Z`) + DIA_MS),
+      },
+    },
+    attributes: ["id", "cliente_id", "usuario_id"],
+    include: [
+      { model: Cliente, as: "cliente", attributes: ["id", "nome"] },
+      { model: Usuario, as: "usuario", attributes: ["id", "nome"] },
+      {
+        model: ItemSaida,
+        as: "itens",
+        attributes: ["produto_id", "quantidade", "preco_unitario"],
+        include: [{ model: Produto, as: "produto", attributes: ["id", "nome", "sku", "unidade"] }],
+      },
+    ],
+  });
+
+  const grupos = new Map();
+  const semDono = { vendas: 0, valor: 0 };
+  const somar = (chave, nome, extra, valor, quantidade, vendaId) => {
+    const g = grupos.get(chave) || { id: chave, nome, ...extra, valor: 0, quantidade: 0, vendas: new Set() };
+    g.valor += valor;
+    g.quantidade += quantidade;
+    g.vendas.add(vendaId);
+    grupos.set(chave, g);
+  };
+  let totalGeral = 0;
+  for (const v of vendas) {
+    const valorVenda = v.itens.reduce((t, i) => t + centavos(i.preco_unitario) * Number(i.quantidade), 0);
+    totalGeral += valorVenda;
+    if (dimensao === "PRODUTO") {
+      for (const i of v.itens)
+        somar(
+          i.produto_id,
+          i.produto?.nome ?? `Produto #${i.produto_id}`,
+          { sku: i.produto?.sku ?? null, unidade: i.produto?.unidade ?? null },
+          centavos(i.preco_unitario) * Number(i.quantidade),
+          Number(i.quantidade),
+          v.id,
+        );
+      continue;
+    }
+    const dono = dimensao === "CLIENTE" ? v.cliente : v.usuario;
+    if (!dono) {
+      semDono.vendas += 1;
+      semDono.valor += valorVenda;
+      continue;
+    }
+    somar(dono.id, dono.nome, {}, valorVenda, 0, v.id);
+  }
+
+  const linhas = [...grupos.values()].sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome));
+  const total = linhas.reduce((t, l) => t + l.valor, 0);
+  let acumulado = 0;
+  const itens = linhas.map((l) => {
+    const antes = total ? (acumulado / total) * 100 : 0;
+    acumulado += l.valor;
+    return {
+      id: l.id,
+      nome: l.nome,
+      ...(dimensao === "PRODUTO" ? { sku: l.sku, unidade: l.unidade, quantidade: l.quantidade } : {}),
+      vendas: l.vendas.size,
+      faturamento: l.valor / 100,
+      ticket_medio: l.vendas.size ? Math.round(l.valor / l.vendas.size) / 100 : 0,
+      participacao: pct(l.valor, total),
+      acumulado: pct(acumulado, total),
+      classe: antes < p.limiteA ? "A" : antes < p.limiteB ? "B" : "C",
+    };
+  });
+  const classes = Object.fromEntries(
+    ["A", "B", "C"].map((c) => {
+      const doGrupo = itens.filter((i) => i.classe === c);
+      const valor = Math.round(doGrupo.reduce((t, i) => t + i.faturamento * 100, 0));
+      return [c, { quantidade: doGrupo.length, pct_quantidade: pct(doGrupo.length, itens.length), faturamento: valor / 100, pct_faturamento: pct(valor, total) }];
+    }),
+  );
+  const rotulo = { PRODUTO: "produto", CLIENTE: "cliente", VENDEDOR: "vendedor" }[dimensao];
+
+  return {
+    periodo: per,
+    dimensao,
+    limites: { A: p.limiteA, B: p.limiteB },
+    total: total / 100,
+    faturamento_periodo: totalGeral / 100,
+    classes,
+    itens,
+    nao_identificado:
+      dimensao === "PRODUTO"
+        ? null
+        : { vendas: semDono.vendas, faturamento: semDono.valor / 100, participacao: pct(semDono.valor, totalGeral) },
+    formula: [
+      `Faturamento de cada ${rotulo} = Σ quantidade × preço das vendas registradas no período (estornadas não entram).`,
+      `Ordenados do maior para o menor. Classe A enquanto o acumulado antes do ${rotulo} for menor que ${p.limiteA}%, B enquanto for menor que ${p.limiteB}%, e C no restante.`,
+      dimensao === "VENDEDOR"
+        ? "Vendedor é o usuário que registrou a venda."
+        : `Só entram ${rotulo}s com venda no período.`,
+    ],
+    limitacoes: [
+      "Valores brutos, sem impostos, descontos nem margem.",
+      "A classificação depende do período: janelas curtas ou atípicas mudam a curva.",
+      ...(dimensao === "PRODUTO" ? [] : [`Vendas sem ${rotulo} identificado ficam fora da curva e aparecem à parte.`]),
+    ],
+  };
+}
+
+module.exports = { curva, curvaComercial, CRITERIOS, DIMENSOES };

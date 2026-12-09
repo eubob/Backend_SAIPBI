@@ -194,10 +194,15 @@ async function retrato(e) {
 const token = (usuario) => jwt.sign({ id: usuario.id }, require("../../config/auth").jwt.secret, { expiresIn: "10m" });
 
 async function chamar(empresa, metodo, url, body, perfil = "Administrador") {
+  return chamarComToken(token(empresa.usuarios[perfil]), metodo, url, body);
+}
+
+/** Chamada com um token pronto (ex.: o de simulação de acesso). */
+async function chamarComToken(tokenJwt, metodo, url, body) {
   const resposta = await fetch(`${estado.base}/api/v1${url}`, {
     method: metodo,
     headers: {
-      Authorization: `Bearer ${token(empresa.usuarios[perfil])}`,
+      Authorization: `Bearer ${tokenJwt}`,
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -230,4 +235,4 @@ function simularProvedorIA() {
   return ctrl;
 }
 
-module.exports = { simularProvedorIA, iniciar, encerrar, criarEmpresa, retrato, chamar, token, diasAtras, dataISO };
+module.exports = { simularProvedorIA, iniciar, encerrar, criarEmpresa, retrato, chamar, chamarComToken, token, diasAtras, dataISO };
