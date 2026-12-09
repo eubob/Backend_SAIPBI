@@ -36,8 +36,7 @@ const TIPOS_MOVIMENTO = [
   "ESTORNO_VENDA",
   "AJUSTE",
 ];
-const centavos = (valor) => Math.round(Number(valor) * 100);
-const reais = (c) => Math.round(c) / 100;
+const { centavos, reais } = require("../utils/valores");
 
 function limite(valor, padrao = 300, maximo = 2000) {
   if (valor === undefined) return padrao;
@@ -72,21 +71,32 @@ function statusEstoque(saldo, regrasProduto) {
 }
 
 async function quantidadeEmTransito(empresaId) {
+  const hoje = new Date().toISOString().slice(0, 10);
   const itens = await ItemCompra.findAll({
-    attributes: ["produto_id", "quantidade"],
+    attributes: ["id", "produto_id", "quantidade"],
     include: [
       {
         model: Compra,
         as: "compra",
-        attributes: [],
-        where: { empresa_id: empresaId, status: "PEDIDA" },
+        attributes: ["data_prevista"],
+        where: { empresa_id: empresaId, status: ["PEDIDA", "PARCIAL"] },
         required: true,
       },
+      { model: ItemEntrada, as: "itens_entrada", attributes: ["quantidade_recebida"] },
     ],
   });
+  // total: o que ainda falta chegar de cada item das compras abertas (pedido −
+  // já recebido); atrasado: a parte cuja entrega prevista já passou.
   const mapa = new Map();
-  for (const item of itens)
-    mapa.set(item.produto_id, (mapa.get(item.produto_id) || 0) + Number(item.quantidade));
+  for (const item of itens) {
+    const recebido = item.itens_entrada.reduce((t, e) => t + Number(e.quantidade_recebida), 0);
+    const pendente = Math.max(Number(item.quantidade) - recebido, 0);
+    if (!pendente) continue;
+    const atual = mapa.get(item.produto_id) || { total: 0, atrasado: 0 };
+    atual.total += pendente;
+    if (item.compra.data_prevista < hoje) atual.atrasado += pendente;
+    mapa.set(item.produto_id, atual);
+  }
   return mapa;
 }
 
@@ -146,8 +156,10 @@ async function posicao(empresaId, { incluirInativos = false } = {}) {
       // Diferente de zero = saldo guardado não bate com o razão (pendência de qualidade).
       saldo_razao: saldoRazao,
       divergencia: saldo - saldoRazao,
-      em_transito: transito.get(p.id) || 0,
+      em_transito: transito.get(p.id)?.total || 0,
+      em_transito_atrasado: transito.get(p.id)?.atrasado || 0,
       custo: Number(p.custo),
+      preco_venda: Number(p.preco_venda),
       valor_custo: reais(centavos(p.custo) * Math.max(saldo, 0)),
       regras_estoque: regrasProduto,
       status: statusEstoque(saldo, regrasProduto),
@@ -353,7 +365,7 @@ async function resumo(empresaId) {
     Saida.count({
       where: { empresa_id: empresaId, status: "REGISTRADA", data_hora: { [Op.gte]: inicioMes } },
     }),
-    Compra.count({ where: { empresa_id: empresaId, status: "PEDIDA" } }),
+    Compra.count({ where: { empresa_id: empresaId, status: ["PEDIDA", "PARCIAL"] } }),
   ]);
 
   const porCategoria = new Map();
@@ -389,4 +401,4 @@ async function resumo(empresaId) {
   };
 }
 
-module.exports = { posicao, movimentacoes, resumo, saldosRazao };
+module.exports = { posicao, movimentacoes, resumo };

@@ -89,6 +89,10 @@ const serializar = (convertido, tipo) =>
 
 /** Regras que envolvem mais de um parâmetro, avaliadas sobre o estado final. */
 function validarDependencias(valores) {
+  const abcA = valores.get("ANALYTICS.ABC_LIMITE_A");
+  const abcB = valores.get("ANALYTICS.ABC_LIMITE_B");
+  if (abcA !== undefined && abcB !== undefined && abcA >= abcB)
+    throw new AppError(400, "ANALYTICS.ABC_LIMITE_A deve ser menor que ANALYTICS.ABC_LIMITE_B.");
   const alto = valores.get("RISCO.LIMITE_ALTO");
   const medio = valores.get("RISCO.LIMITE_MEDIO");
   if (alto !== undefined && medio !== undefined && medio >= alto) {

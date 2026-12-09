@@ -245,4 +245,4 @@ async function reconciliar(auth, produtoId, body = {}) {
   });
 }
 
-module.exports = { registrarAjuste, reconciliar, validarAjuste, MOTIVOS };
+module.exports = { registrarAjuste, reconciliar, MOTIVOS, permiteNegativo, CHAVE };

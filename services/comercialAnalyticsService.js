@@ -4,9 +4,8 @@ const AppError = require("../utils/AppError");
 const { Saida, ItemSaida, Produto, Sequelize } = require("../models");
 
 const { Op } = Sequelize;
-const DIA_MS = 86400000;
+const { DIA_MS, FORMATO_DATA } = require("../utils/datas");
 const LIMITE_DIAS = 366;
-const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Valida um período fechado [inicio, fim] em datas UTC (YYYY-MM-DD) e devolve

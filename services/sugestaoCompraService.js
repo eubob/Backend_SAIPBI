@@ -7,7 +7,7 @@
  * o resultado, mas não o altera; a compra só é gerada se o gestor confirmar.
  *
  *   consumo diário  = vendas líquidas (vendas − estornos) na janela ÷ dias
- *   posição         = saldo + em trânsito (compras PEDIDAS)
+ *   posição         = saldo + em trânsito (pendente das compras PEDIDAS e PARCIAIS)
  *   ponto de pedido = máx(mínimo, segurança + consumo × prazo do fornecedor)
  *   estoque alvo    = máx(mínimo, segurança + consumo × (prazo + cobertura)),
  *                     limitado ao máximo quando houver
@@ -25,11 +25,10 @@ const consulta = require("./estoqueConsultaService");
 const JANELA_DIAS = 90;
 // Produtos com histórico mais curto usam o período real, com este piso.
 const JANELA_MINIMA_DIAS = 7;
-const DIA_MS = 86400000;
+const { DIA_MS } = require("../utils/datas");
+const { centavos, reais } = require("../utils/valores");
 const ORDEM_PRIORIDADE = { ALTA: 0, MEDIA: 1, BAIXA: 2 };
 
-const centavos = (v) => Math.round(Number(v) * 100);
-const reais = (c) => Math.round(c) / 100;
 const arred = (v, casas = 2) => Math.round(v * 10 ** casas) / 10 ** casas;
 const fmt = (v) => arred(v).toLocaleString("pt-BR");
 
@@ -138,6 +137,13 @@ function calcularItem(produto, consumo, fornecedor) {
   } else {
     avisos.push("Nenhum fornecedor ativo vinculado: defina um fornecedor para gerar a compra.");
   }
+  // Trânsito ambíguo (contrato da recomendação, item 4): compra atrasada pode ter
+  // chegado em parte. Continua contando como a caminho, mas o gestor é avisado.
+  if (produto.em_transito_atrasado > 0)
+    avisos.push(
+      `${fmt(produto.em_transito_atrasado)} ${produto.unidade} em trânsito são de compra com entrega atrasada e foram considerados a caminho. ` +
+        "Confirme o recebimento ou cancele a compra antes de decidir.",
+    );
   if (!consumo || consumo.vendido === 0)
     avisos.push(`Sem vendas nos últimos ${JANELA_DIAS} dias: a sugestão usa apenas mínimo e segurança.`);
 
@@ -182,6 +188,7 @@ function calcularItem(produto, consumo, fornecedor) {
     },
     saldo: produto.saldo,
     em_transito: produto.em_transito,
+    em_transito_atrasado: produto.em_transito_atrasado ?? 0,
     consumo_diario: arred(diario),
     dias_restantes: diasRestantes,
     regras: {
@@ -321,7 +328,7 @@ async function sugestoes(empresaId, agora = new Date(), opcoes = {}) {
     },
     premissas: [
       `Consumo médio = vendas líquidas (vendas − estornos) dos últimos ${JANELA_DIAS} dias, ou desde a primeira movimentação do produto.`,
-      "Posição = saldo atual + compras com status PEDIDA (em trânsito).",
+      "Posição = saldo atual + o que falta receber das compras PEDIDAS e PARCIAIS (em trânsito).",
       "Fornecedor: o principal do produto; sem principal, o de menor prazo e custo.",
       "Próximas reposições: produtos que, mantido o consumo médio, atingem o ponto de pedido dentro dos dias de cobertura.",
       "Valores estimados pelo custo cadastrado no vínculo produto × fornecedor.",
@@ -330,4 +337,4 @@ async function sugestoes(empresaId, agora = new Date(), opcoes = {}) {
   };
 }
 
-module.exports = { sugestoes, calcularItem, previsaoPedido, ajustarAoFornecedor, JANELA_DIAS };
+module.exports = { sugestoes, calcularItem, previsaoPedido, ajustarAoFornecedor };

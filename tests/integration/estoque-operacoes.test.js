@@ -184,6 +184,7 @@ test("divergência: aparece na posição, bloqueia ajuste e sugestão; só Admin
   const resumo = await chamar(A, "GET", "/estoque/resumo");
   assert.equal(resumo.json.divergentes, 1, resumo.texto);
 
+  assert.equal((await chamar(A, "GET", "/estoque/sugestoes-compra", undefined, "Operador")).status, 403, "reposição é da gestão");
   const sugestao = await chamar(A, "GET", "/estoque/sugestoes-compra");
   assert.equal(sugestao.status, 200, sugestao.texto);
   assert.ok(sugestao.json.bloqueados.some((b) => b.produto.id === A.produto.id));

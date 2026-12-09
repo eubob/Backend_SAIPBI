@@ -28,8 +28,8 @@ const PERGUNTA_PADRAO =
 const PRIORIDADE_STATUS = { SEM_ESTOQUE: 0, ABAIXO_MINIMO: 1, ACIMA_MAXIMO: 2 };
 
 const LIMITACOES_CONTEXTO = [
-  "Saldo lido de produto.estoque_atual; a divergência com o razão de movimentações não é verificada nesta consulta.",
-  "Em trânsito soma itens de compras com status PEDIDA; recebimentos parciais não são tratados.",
+  "Saldo lido de produto.estoque_atual; produtos com saldo diferente do razão de movimentações ficam fora das sugestões de compra.",
+  "Em trânsito soma o que ainda falta receber das compras PEDIDAS e PARCIAIS.",
   "Consumo médio = vendas líquidas dos últimos 90 dias (ou desde a primeira movimentação); não há modelo de previsão sazonal.",
   "Sugestões de compra são calculadas pelo sistema (ponto de pedido, cobertura, lote e múltiplo do fornecedor) e dependem do gestor para virar compra.",
   "Valores monetários são gerenciais (saldo × custo de referência), não contábeis.",
@@ -41,6 +41,8 @@ const PROMPT_SISTEMA = [
   "pontosDeAtencao (array de strings), acoesSugeridas (array de objetos titulo, justificativa,",
   "prioridade ALTA|MEDIA|BAIXA), produtosCitados (array de ids numéricos de produtos do contexto)",
   "e limitacoes (array de strings).",
+  "Seja conciso: resposta com até 6 frases, no máximo 5 itens por lista e limitacoes curtas, sem",
+  "copiar o texto das limitações do contexto.",
   "Use exclusivamente os dados do contexto. Não invente consumo, previsão, prazos, preços, causas,",
   "fornecedores ou produtos ausentes. Quantidades de compra só podem vir de sugestoes_compra,",
   "calculadas pelo sistema: cite-as e explique-as com os motivos e dados do contexto, sem recalcular",
@@ -217,7 +219,7 @@ async function perguntar(empresaId, body) {
     promptSistema: PROMPT_SISTEMA,
     mensagens,
     validar: (dados) => validarRespostaEstoque(dados, ids),
-    maxTokens: 1400,
+    maxTokens: 3000,
     erroFormato: "A IA retornou uma resposta fora do formato esperado.",
   });
 

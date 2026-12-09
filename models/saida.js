@@ -13,6 +13,8 @@ module.exports = (sequelize) => {
         as: "cliente",
       });
       Saida.hasMany(models.ItemSaida, { foreignKey: "saida_id", as: "itens" });
+      Saida.belongsTo(models.Usuario, { foreignKey: "usuario_id", as: "usuario" });
+      Saida.belongsTo(models.Usuario, { foreignKey: "cancelada_por", as: "cancelador" });
     }
   }
 
@@ -42,6 +44,11 @@ module.exports = (sequelize) => {
       },
       cancelada_em: { type: DataTypes.DATE },
       observacao: { type: DataTypes.STRING(500) },
+      // FEAT 04: autor, chave contra lançamento duplicado e dados do estorno.
+      usuario_id: { type: DataTypes.INTEGER.UNSIGNED },
+      chave_idempotencia: { type: DataTypes.STRING(64) },
+      cancelada_por: { type: DataTypes.INTEGER.UNSIGNED },
+      motivo_cancelamento: { type: DataTypes.STRING(255) },
     },
     {
       sequelize,

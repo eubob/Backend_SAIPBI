@@ -12,6 +12,7 @@
     "db:reset": "sequelize db:migrate:undo:all && sequelize db:migrate && sequelize db:seed:all",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:isolamento": "node --test --test-concurrency=1 \"tests/integration/*.test.js\"",
+    "test:evidencias": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=docs/evidencias/testes-integracao.txt \"tests/integration/*.test.js\"",
     "lint": "node scripts/check-syntax.js"
   },
   "dependencies": {

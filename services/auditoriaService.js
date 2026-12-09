@@ -67,7 +67,7 @@ const inteiro = (v, campo, min = 1, max = 2147483647) => {
   if (!Number.isInteger(n) || n < min || n > max) throw new AppError(400, `${campo} inválido.`);
   return n;
 };
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
+const { FORMATO_DATA: DATA } = require("../utils/datas");
 
 async function listar(empresaId, filtros = {}) {
   const pagina = filtros.pagina ? inteiro(filtros.pagina, "pagina") : 1;
@@ -111,4 +111,4 @@ async function listar(empresaId, filtros = {}) {
   };
 }
 
-module.exports = { registrar, listar, sanitizar };
+module.exports = { registrar, listar };

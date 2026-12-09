@@ -20,11 +20,15 @@ router.param("id", validateId);
 
 // Consulta: todos os perfis (o operador acompanha o que vai chegar).
 router.get("/", responder((req) => compraService.listar(req.auth.empresaId, req.query)));
-// Recebimento total: lança a entrada no estoque.
+router.get("/:id", responder((req) => compraService.detalhe(req.auth.empresaId, Number(req.params.id))));
+// Pedido manual (FEAT 05).
+router.post("/", somenteGestao, responder((req) => compraService.criar(req.auth.empresaId, req.body), 201));
+// Recebimento total ou parcial (itens: [{ item_compra_id, quantidade }]): lança a entrada no estoque.
+// Todos os perfis: é rotina de quem confere a mercadoria (o Operador). A gestão pede e cancela;
+// quem recebe fica gravado no razão e na auditoria.
 router.post(
   "/:id/receber",
-  somenteGestao,
-  responder((req) => compraService.receber(req.auth.empresaId, Number(req.params.id), req.body)),
+  responder((req) => compraService.receber(req.auth.empresaId, Number(req.params.id), req.body, req.auth.usuarioId)),
 );
 router.post(
   "/:id/cancelar",

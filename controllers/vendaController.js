@@ -2,14 +2,14 @@
 
 const { Op } = require("sequelize");
 const AppError = require("../utils/AppError");
-const { Saida, ItemSaida, Cliente, Produto } = require("../models");
+const { Saida, ItemSaida, Cliente, Produto, Usuario } = require("../models");
 const {
   indicadoresComerciais,
   validarPeriodo,
 } = require("../services/comercialAnalyticsService");
 
 const STATUS = ["REGISTRADA", "CANCELADA"];
-const DIA_MS = 86400000;
+const { DIA_MS } = require("../utils/datas");
 
 /** Sem datas, considera os últimos 30 dias (UTC), incluindo hoje. */
 function periodoPadrao(inicio, fim) {
@@ -47,6 +47,7 @@ exports.listarVendas = async (req, res, next) => {
       },
       include: [
         { model: Cliente, as: "cliente", attributes: ["id", "nome"] },
+        { model: Usuario, as: "usuario", attributes: ["id", "nome"] },
         {
           model: ItemSaida,
           as: "itens",
@@ -69,6 +70,8 @@ exports.listarVendas = async (req, res, next) => {
         status: v.status,
         cancelada_em: v.cancelada_em,
         cliente: v.cliente,
+        usuario: v.usuario,
+        motivo_cancelamento: v.motivo_cancelamento,
         itens: v.itens.length,
         // Bruto: quantidade × preço unitário, sem impostos/descontos/devoluções.
         valor: totalCentavos(v.itens) / 100,

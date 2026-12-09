@@ -281,4 +281,4 @@ async function importar(empresaId, body) {
   });
 }
 
-module.exports = { importar, lerDinheiro, lerInteiro, lerLinha, MAX_LINHAS };
+module.exports = { importar, lerDinheiro, lerInteiro, lerLinha };

@@ -9,6 +9,8 @@
  * models, por isso precisa ser o primeiro require do arquivo de teste.
  */
 
+// Sem as dicas do dotenv no relatório de evidências.
+process.env.DOTENV_CONFIG_QUIET ||= "true";
 require("dotenv").config();
 
 const BANCO_PRINCIPAL = process.env.DB_NAME;
@@ -204,4 +206,28 @@ async function chamar(empresa, metodo, url, body, perfil = "Administrador") {
   return { status: resposta.status, texto, json: texto ? JSON.parse(texto) : null };
 }
 
-module.exports = { iniciar, encerrar, criarEmpresa, retrato, chamar, token, diasAtras, dataISO };
+/**
+ * Simula o OpenRouter: chamadas a openrouter.ai recebem `ctrl.resposta`
+ * ({ corpo, status } ou função do corpo enviado; null = falha de rede). As
+ * demais requisições seguem normalmente. Nada sai da máquina.
+ */
+function simularProvedorIA() {
+  const original = globalThis.fetch;
+  const ctrl = { resposta: null, chamadas: 0, enviados: [] };
+  globalThis.fetch = async (url, opcoes) => {
+    if (!String(url).startsWith("https://openrouter.ai/")) return original(url, opcoes);
+    ctrl.chamadas += 1;
+    const corpo = JSON.parse(opcoes.body);
+    ctrl.enviados.push(corpo);
+    const r = typeof ctrl.resposta === "function" ? ctrl.resposta(corpo) : ctrl.resposta;
+    if (!r) throw new Error("provedor fora do ar");
+    return new Response(JSON.stringify(r.corpo), { status: r.status ?? 200, headers: { "Content-Type": "application/json" } });
+  };
+  ctrl.conteudo = (obj) => ({ corpo: { model: "simulado/teste", choices: [{ message: { content: JSON.stringify(obj) } }] } });
+  ctrl.restaurar = () => {
+    globalThis.fetch = original;
+  };
+  return ctrl;
+}
+
+module.exports = { simularProvedorIA, iniciar, encerrar, criarEmpresa, retrato, chamar, token, diasAtras, dataISO };

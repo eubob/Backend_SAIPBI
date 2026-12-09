@@ -35,7 +35,7 @@ module.exports = (sequelize) => {
       data_pedido: { type: DataTypes.DATEONLY, allowNull: false },
       data_prevista: { type: DataTypes.DATEONLY, allowNull: false },
       status: {
-        type: DataTypes.ENUM("PEDIDA", "RECEBIDA", "CANCELADA"),
+        type: DataTypes.ENUM("PEDIDA", "PARCIAL", "RECEBIDA", "CANCELADA"),
         allowNull: false,
         defaultValue: "PEDIDA",
       },
