@@ -1,141 +1,563 @@
-# SAIPBI
+# SAIPBI — Sistema web multiempresa para gestão de estoque e apoio à decisão de reposição
 
-Backend Node/Express/Sequelize.
-## Execução
+> Sistema web desenvolvido na disciplina **Projetos Integrados II** da **Universidade de Uberaba**, voltado a pequenas e médias empresas que precisam controlar estoque, registrar vendas e compras e decidir **quando e quanto repor** cada produto, com recomendações transparentes e decisão final humana.
 
-Configurar .env conforme .env.example, com banco já provisionado, JWT_SECRET e PORT. Executar `npm ci` se as dependências ainda não estiverem instaladas e `npm run dev` para iniciar. O ambiente inspecionado usa porta 8080; o prefixo principal é `/api/v1`. O alias legado permanece disponível.
+---
 
-Migrations: `npm run db:migrate` somente quando houver migrations pendentes no ambiente pretendido, após backup. A migration `20261124120000-regras-estoque-herdadas` torna `produto.estoque_minimo` opcional (valores existentes preservados), acrescenta máximo/segurança ao produto, padrões à categoria e `multiplo_compra` ao vínculo produto × fornecedor. Seu `down` remove essas colunas e converte mínimos NULL em 0.
+## Sumário
 
-Seeders inserem dados de demonstração (empresa, perfis, usuários com senha `1234` e parâmetros). Usam INSERT IGNORE pela chave única: repetir não duplica nem sobrescreve valores ajustados. Não usar db:reset sobre dados a preservar.
+- [Sobre o Projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Pré-requisitos](#pré-requisitos)
+- [Instalação](#instalação)
+- [Configuração](#configuração)
+- [Execução com Docker](#execução-com-docker)
+- [Módulos do Sistema](#módulos-do-sistema)
+  - [Comercial](#comercial)
+  - [Estoque](#estoque)
+  - [Administração](#administração)
+  - [Financeiro e RH (demonstração)](#financeiro-e-rh-demonstração)
+- [Perfis de Acesso](#perfis-de-acesso)
+- [Autenticação e Controle de Acesso](#autenticação-e-controle-de-acesso)
+- [Sugestão de Compra e Inteligência Artificial](#sugestão-de-compra-e-inteligência-artificial)
+- [Referência da API](#referência-da-api)
+- [Regras de Negócio](#regras-de-negócio)
+- [Banco de Dados](#banco-de-dados)
+- [Testes](#testes)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Limitações Conhecidas](#limitações-conhecidas)
+- [Equipe](#equipe)
+- [Licença](#licença)
 
-## Dados de desenvolvimento
+---
 
-`npm run db:seed:dev` gera dados **sintéticos** para uma empresa existente (padrão: documento `00000000000191`, a empresa demo; outra via `SEED_EMPRESA_DOCUMENTO`). Cria 5 categorias, 4 fornecedores, 8 clientes, 15 produtos (SKU `DEV-…`) com fornecedores e 24 meses de histórico: saldo inicial, compras (recebidas, em trânsito e canceladas), recebimentos, vendas com sazonalidade (verão, inverno e Natal), cancelamentos com estorno e ajustes de perda. O razão fecha com `produto.estoque_atual`.
+## Sobre o Projeto
 
-- Fica em `seeders/dev/` e **não** roda com `npm run db:seed`.
-- Bloqueado com `NODE_ENV=production`; é determinístico e idempotente (não insere de novo se já houver SKUs `DEV-`).
-- `npm run db:seed:dev:undo` remove somente o que ele criou (SKUs `DEV-` e registros marcados com `[DEV]`).
-- Não misturar com histórico real de produção: os dados servem para desenvolver telas e testar métodos, não para comprovar previsões.
+Pequenas e médias empresas costumam decidir compras por percepção, com planilhas desatualizadas e sem registro do motivo de cada decisão. O resultado é a combinação de **rupturas** (falta de produto) e **excessos** (capital parado).
 
-## APIs de leitura (estoque e vendas)
+O SAIPBI reúne em uma única aplicação o ciclo completo do estoque:
 
-Somente leitura, para todos os perfis autenticados: `GET /estoque/resumo`, `/estoque/posicao`, `/estoque/movimentacoes` (filtros combináveis `direcao` ENTRADA/SAIDA, `tipo`, `produto_id`, `inicio`, `fim`, `busca`; paginação `pagina`/`por_pagina`), `GET /vendas` (`status`, `inicio`, `fim`, `limite`) e `/vendas/indicadores`. Quantidades de unidades diferentes não são somadas; valores de estoque são gerenciais (saldo × custo de referência).
+- Cadastro de produtos, categorias, clientes e fornecedores, com importação por planilha
+- Razão de movimentações auditável: todo saldo é resultado de lançamentos tipados
+- Vendas com baixa de estoque, estorno e relatórios comerciais
+- Compras com recebimento total ou parcial
+- Inventário com contagem cega
+- Análises (curva ABC, histórico diário, previsão de demanda e alertas) que alimentam a **sugestão de compra**
 
-## Regras de estoque (herança)
+A quantidade sugerida é sempre calculada por **regras determinísticas e versionadas**, exibidas ao usuário. A inteligência artificial (via **OpenRouter**) apenas **explica** recomendações e responde perguntas sobre dados já calculados — nunca altera quantidades. Cada recomendação guarda um retrato dos dados, a decisão do gestor (aceitar, ajustar ou rejeitar) e a compra gerada.
 
-Mínimo, máximo e segurança seguem produto → categoria → empresa: NULL herda do nível acima e zero é explícito. A empresa define `ESTOQUE.ESTOQUE_MINIMO_PADRAO` e `ESTOQUE.ESTOQUE_SEGURANCA_PADRAO`; não há máximo de empresa (sem máximo no produto/categoria = sem limite). As respostas de produto incluem `regras_estoque` com valor efetivo e origem. Alterações de produto, categoria ou parâmetro que deixariam algum produto com máximo efetivo menor que o mínimo ou a segurança são recusadas (400/409) e nada é gravado.
+O sistema é **multiempresa**: cada empresa enxerga apenas os próprios dados, com isolamento garantido pela API e comprovado por testes automatizados.
 
-## Sugestão de compra (recomendação de reposição)
+Este repositório contém o **backend** (API REST em Node.js). A interface fica no repositório [Frontend_SAIPBI](https://github.com/eubob/Frontend_SAIPBI).
 
-`GET /estoque/sugestoes-compra` calcula, sem gravar nada, o que comprar: consumo médio (vendas líquidas dos últimos 90 dias), posição (saldo + compras PEDIDAS), ponto de pedido = máx(mínimo, segurança + consumo × prazo do fornecedor) e estoque alvo = máx(mínimo, segurança + consumo × (prazo + dias de cobertura)), limitado ao máximo. A quantidade respeita lote mínimo e múltiplo do fornecedor principal (sem principal: menor prazo e custo). Cada item traz prioridade, motivos em texto e avisos. `proximas_reposicoes` lista os produtos que atingem o ponto de pedido dentro dos dias de cobertura.
+---
 
-`POST /compras/da-sugestao` (Administrador e Gestor) gera uma compra PEDIDA por fornecedor com os itens confirmados pelo gestor. O saldo não muda: os itens passam a contar como em trânsito.
+## Funcionalidades
 
-Dias de cobertura seguem a mesma herança produto → categoria → empresa (`produto.dias_cobertura`, `categoria.dias_cobertura_padrao`, parâmetro `ESTOQUE.DIAS_COBERTURA_PADRAO`), criados pela migration `20261207120000-dias-cobertura-herdados`. O assistente de IA recebe as sugestões calculadas e as explica, sem recalcular quantidades.
+- Login com e-mail e senha, opção "Lembrar de mim" e menus gerados conforme o perfil
+- Três perfis de acesso (Administrador, Gestor e Operador) com autorização validada na API
+- Isolamento multiempresa: o `empresa_id` vem sempre do token, nunca do corpo da requisição
+- Cadastro de categorias com regras de estoque herdáveis (mínimo, máximo, segurança e dias de cobertura)
+- Cadastro de produtos com SKU único por empresa e vínculo a fornecedores (prazo, lote mínimo, múltiplo, custo e fornecedor principal)
+- Importação de produtos por planilha `.xlsx` ou `.csv`, com prévia por linha antes de gravar (até 1.000 linhas)
+- Exclusão lógica de cadastros (inativação), preservando o histórico
+- Registro de vendas com baixa de saldo, cliente opcional e proteção contra envio duplicado (chave de idempotência)
+- Estorno de venda com motivo, devolvendo o saldo uma única vez
+- Ajustes de estoque (entrada, saída, contagem e saldo inicial) com motivo padronizado e auditoria
+- Detecção de saldo divergente do razão, com bloqueio de operações e reconciliação pelo Administrador
+- Inventário por escopo (todos, categoria ou produtos), contagem cega para o Operador, decisões e acurácia no fechamento
+- Pedidos de compra manuais ou gerados a partir da sugestão (um pedido por fornecedor)
+- Recebimento total ou parcial e cancelamento de compras
+- Sugestão de compra com ponto de pedido, estoque alvo, prioridade, motivos e avisos
+- Registro de recomendações com retrato dos dados, hash SHA-256, versão da fórmula e validade de 6 horas
+- Explicação da recomendação por IA, validada, com alternativa por regras quando o provedor falha
+- Avaliação humana das explicações (aderência, correção, clareza, ausência de invenção e utilidade)
+- Painel executivo, curva ABC de estoque (receita, quantidade ou custo) e histórico diário de estoque
+- Previsão de demanda comparando quatro métodos estatísticos com avaliação retroativa
+- Central de alertas (sem estoque, abaixo do mínimo, acima do máximo, compra sugerida, reposição próxima, saldo divergente e compra atrasada)
+- Relatório comercial, vendas por período, desempenho por vendedor e curva ABC comercial (produto, cliente e vendedor)
+- Assistente de estoque e relatório comercial com IA
+- Auditoria de todas as escritas, com omissão automática de dados sensíveis
+- Simulação de acesso: o Administrador vê o sistema como outro usuário, somente leitura
+- Parâmetros configuráveis por empresa e ajuda contextual em cada tela
 
-## Compras: recebimento e cancelamento
+---
 
-`GET /compras` (todos os perfis; filtro `status` PEDIDA/RECEBIDA/CANCELADA) lista as compras com itens, valor, atraso e data de recebimento. `POST /compras/:id/receber` (Administrador e Gestor; `data_recebimento` opcional, padrão hoje, nunca futura nem anterior ao pedido) faz o recebimento **total** numa transação: cria a entrada e os itens de entrada, um lançamento ENTRADA_COMPRA por item no razão (`saldo_apos` com o produto bloqueado), atualiza `produto.estoque_atual` e marca a compra como RECEBIDA. Receber de novo responde 409. `POST /compras/:id/cancelar` (`motivo` opcional) só vale para compras PEDIDAS e não altera estoque. Recebimento parcial continua pendente (F25).
+## Tecnologias
 
-## Importação de produtos por planilha
+### Backend (este repositório)
 
-`POST /produtos/importar` (Administrador e Gestor; até 1000 linhas, corpo JSON de até 1 MB) recebe `{ linhas, confirmar }`. O front lê o `.xlsx` ou `.csv` no navegador (sem dependências externas) e envia as linhas já mapeadas pelo cabeçalho; o modelo para download está na tela. Com `confirmar: false` nada é gravado e a resposta traz, por linha, a ação (CRIAR, ATUALIZAR, SEM_ALTERACAO ou ERRO), os erros e os avisos. Com `confirmar: true` tudo é conferido de novo e as linhas válidas são gravadas numa única transação; as com erro são ignoradas. O SKU identifica o produto (sem diferenciar maiúsculas). Em produto existente, célula vazia mantém o valor atual. Regras de estoque vazias em produto novo herdam da categoria/empresa. Categorias inexistentes são criadas, mas só se alguma linha válida as usar. `Saldo inicial` vale só para produto novo e vira um lançamento INVENTARIO_INICIAL no razão; em produto existente é ignorado com aviso, pois o saldo só muda por movimentação.
+| Tecnologia | Uso |
+|---|---|
+| Node.js + Express 5 | API REST sob o prefixo `/api/v1` (com alias legado na raiz) |
+| Sequelize 6 + sequelize-cli | ORM, transações, migrations e seeders |
+| MySQL 8 + mysql2 | Banco de dados relacional (25 tabelas) |
+| jsonwebtoken | Emissão e validação de tokens JWT |
+| bcryptjs | Hash de senhas |
+| cors + dotenv | Origem permitida e variáveis de ambiente |
+| node:test | Testes unitários e de integração, sem biblioteca externa |
+| nodemon | Reinício automático em desenvolvimento |
+| OpenRouter | Modelos de linguagem para explicações e assistentes (opcional) |
 
-## Alertas (sininho)
+### Frontend ([repositório separado](https://github.com/eubob/Frontend_SAIPBI))
 
-`GET /alertas` (todos os perfis) devolve alertas agregados e sem gravar nada: produtos sem estoque, abaixo do mínimo e acima do máximo (avisando quando já há compra em trânsito) e compras PEDIDAS com entrega atrasada. Para Administrador e Gestor também: produtos que precisam de compra (da sugestão) e os que atingem o ponto de pedido em até 3 dias. O id de cada alerta muda quando o conjunto de produtos/compras muda; o front guarda os lidos no navegador, por usuário, e atualiza a cada 5 minutos.
+| Tecnologia | Uso |
+|---|---|
+| React 19 + Vite 8 | Interface em componentes e build de produção |
+| React Router 7 | Rotas protegidas por permissão e carregamento sob demanda |
+| PrimeReact 10 + PrimeIcons | Componentes de interface com localização em português |
+| Axios | Requisições HTTP com interceptor de token |
+| Recharts | Gráficos de painéis e relatórios |
 
-## Ajustes de estoque e saldo inicial (FEAT 03)
+---
 
-`POST /estoque/ajustes` (Administrador e Gestor) recebe `{ produto_id, operacao, quantidade, motivo, observacao, chave_idempotencia }`:
+## Pré-requisitos
 
-- **Operações:** `ENTRADA` soma, `SAIDA` subtrai, `CONTAGEM` recebe o saldo contado e lança a diferença. As três viram um lançamento AJUSTE no razão. `SALDO_INICIAL` vira INVENTARIO_INICIAL e só vale para produto **sem nenhuma movimentação**; também resolve cadastros antigos com saldo digitado e sem razão.
-- **Motivo:** obrigatório fora do saldo inicial. A lista vem de `GET /estoque/motivos-ajuste`; `OUTRO` exige observação. O lançamento guarda o motivo em texto e o autor (`movimentacao_estoque.usuario_id`).
-- **Bloqueios (409):** produto inativo; resultado negativo (salvo com `ESTOQUE.PERMITIR_SALDO_NEGATIVO=true`); contagem igual ao saldo; saldo do cadastro diferente do razão.
-- **Idempotência:** `chave_idempotencia` (8 a 64 caracteres) é única por empresa. Reenviar a mesma chave devolve o lançamento original com `repetido: true` e status 200, também em envios simultâneos. A mesma chave com outro produto responde 409. A tela gera a chave ao abrir o diálogo e a reaproveita nas novas tentativas.
-- **Transação:** produto bloqueado (FOR UPDATE), lançamento, saldo e auditoria são gravados juntos.
+- **Node.js** 20.19+ ou 22.12+ (exigência do Vite; validado com a versão 26)
+- **MySQL** 8 em execução
+- Usuário do MySQL com permissão para criar o banco de testes (`<DB_NAME>_test`), caso vá rodar os testes de integração
+- Navegador atual (Chrome, Edge ou Firefox)
+- Opcional: chave da API do **OpenRouter** para os recursos de IA
+- Opcional: **Docker** com Docker Compose, para subir tudo com um comando
 
-O Operador ainda não registra ajustes (o fluxo de solicitação e aprovação é uma etapa futura). Inventário por lote (abrir, contar vários produtos, aprovar) também fica para depois; hoje a contagem é feita produto a produto.
+---
 
-## Saldo × razão (F02-03)
+## Instalação
 
-`produto.estoque_atual` é um cache; a fonte da verdade é a soma de `movimentacao_estoque`.
+### 1. Backend
 
-- `GET /estoque/posicao` traz `saldo_razao` e `divergencia` (saldo − razão); `/estoque/resumo` traz `divergentes`.
-- Produto divergente fica fora da sugestão de compra (aparece em `bloqueados`) e não aceita ajuste.
-- Gera o alerta SALDO_DIVERGENTE para Administrador e Gestor.
-- `POST /estoque/produtos/:id/reconciliar` (somente Administrador) acerta o saldo para a soma do razão e registra na auditoria. Se o físico for outro, faz-se uma contagem depois.
+```bash
+# Clone o repositório
+git clone https://github.com/eubob/Backend_SAIPBI.git
+cd Backend_SAIPBI
 
-## Auditoria (FEAT 06)
+# Instale as dependências
+npm install
 
-A tabela `auditoria` (migration `20261207130000-auditoria-e-autoria-movimentacao`, que também cria `usuario_id` e `chave_idempotencia` no razão) guarda ator, empresa, ação, entidade, id, descrição, dados e data. Os dados passam por um filtro: chaves como senha, token, secret, api_key e authorization viram `[omitido]`, textos e listas longas são resumidos, e o JSON é limitado a 8 KB.
+# Configure o ambiente (ver seção Configuração)
+cp .env.example .env
 
-- **Estoque:** ajuste, saldo inicial e reconciliação gravam na mesma transação do lançamento.
-- **Cadastros e compras:** o middleware `auditar` registra as escritas com sucesso (2xx) depois da resposta, fora da transação da escrita. Cobre usuários, empresa, categorias, clientes, fornecedores, produtos (incluindo importação e fornecedores do produto), parâmetros e compras (criação, da sugestão, recebimento e cancelamento). Se a gravação da auditoria falhar, o erro vai para o log e a escrita é mantida.
-- **Consulta:** `GET /auditoria` (Administrador e Gestor; só a própria empresa) é paginado e aceita os filtros `entidade`, `acao`, `usuario_id`, `entidade_id`, `inicio`/`fim` e `busca`.
+# Crie as tabelas e os dados iniciais
+npm run db:migrate
+npm run db:seed
 
-## IA (OpenRouter)
+# Opcional: dados sintéticos de 24 meses para demonstração
+npm run db:seed:dev
 
-`OPENROUTER_API_KEY` fica apenas no servidor; `OPENROUTER_MODEL` escolhe o modelo. Sem chave, a rota responde 503 tipado e o restante do sistema continua disponível. `IA_MODO_DEMO=true` só vale com `NODE_ENV=development` e marca os dados como sintéticos.
+# Inicie a API (http://localhost:3000/api/v1)
+npm run dev
+```
 
-## Verificação
+### 2. Frontend
 
-- `npm run lint`: verificação de sintaxe JavaScript.
-- `npm run test:unit`: contratos HTTP das duas tarefas do ciclo, usando doubles de ORM e sem escrita no banco.
-- `npm run test:isolamento`: isolamento entre empresas (multi-tenant) num MySQL real. **Apaga e recria** o banco `<DB_NAME>_test` (ou `DB_NAME_TEST`, que precisa terminar em `_test`) pelas migrations; o banco principal não é tocado. Cria as empresas A e B com usuários, categorias, fornecedores, clientes, produtos, vínculos, compra atrasada, venda e movimentações, e autentica como A para verificar:
-  - **Leitura:** as 17 consultas (cadastros, usuários, empresa, parâmetros, compras, estoque, sugestão de compra, vendas, alertas e contextos de IA) não trazem dados de B, e trazem os de A. O mesmo vale no sentido contrário.
-  - **Filtros e busca por id:** um filtro com id de B volta vazio, e buscar por id um registro de B responde 404.
-  - **Alteração e exclusão:** responde 404 para registros de B (cadastros, vínculos produto–fornecedor, usuários, recebimento e cancelamento de compra), e os dados de B continuam idênticos, conferidos linha a linha.
-  - **Referências cruzadas:** referências a categoria, fornecedor ou produto de B em cadastros, vínculos e compras de A são recusadas.
-  - **`empresa_id` no corpo da requisição:** é ignorado.
-  - **Importação por planilha:** só enxerga SKUs e categorias da própria empresa.
-  - **SKU:** é único por empresa.
-  - **Empresa inativa:** os usuários dela perdem o acesso.
+```bash
+# Clone o repositório
+git clone https://github.com/eubob/Frontend_SAIPBI.git
+cd Frontend_SAIPBI
 
-  O mesmo comando roda `tests/integration/estoque-operacoes.test.js`, que cobre:
-  - **Ajustes:** entrada, saída e contagem com saldo, razão, autor e auditoria conferidos.
-  - **Idempotência:** inclusive com envios simultâneos.
-  - **Validações e bloqueios:** motivo obrigatório, OUTRO sem observação, saldo negativo, produto inativo, permissões e produto de outra empresa.
-  - **Saldo inicial:** inclusive em cadastro antigo sem razão.
-  - **Divergência:** aparece na posição, no resumo, nos alertas e em `bloqueados`; ajuste bloqueado; reconciliação só por Administrador.
-  - **Auditoria:** cadastros auditados sem a senha; consulta por perfil, empresa e período.
+# Instale as dependências
+npm install
 
-  A preparação comum fica em `tests/integration/apoio.js`.
-  
-  O usuário do banco precisa poder criar e apagar bancos. Os tokens são assinados no próprio teste, então senha e login não são testados aqui. Para conferir que o teste pega vazamento, basta remover o filtro `empresa_id` de uma consulta e rodar de novo.
-- `node scripts/verify-api-readonly.js`: requer banco local configurado e usuários ativos; verifica leituras e rejeições de escrita, sem mutações.
-- `node scripts/export-schema.js`: exporta metadados locais para database.dbml e docs/evidencias/schema-real.json.
+# Inicie em desenvolvimento (http://localhost:5173)
+npm run dev
 
-O script de integração assina JWTs localmente usando a configuração do servidor e não testa senha/login. Não usar sua evidência como substituto de E2E completo; o isolamento A/B real é coberto por `npm run test:isolamento`.
+# Build para produção
+npm run build
+```
 
- Schema observado: [database.dbml](database.dbml). O SQL gerado em evidências serve para validar sintaxe DBML; CHECKs/defaults/colunas geradas em notas impedem tratá-lo como dump fiel para restauração.
+> O banco precisa existir antes das migrations: `CREATE DATABASE Saipbi CHARACTER SET utf8mb4;`. O seeder cria uma empresa de demonstração e os usuários `admin@saipbi.local`, `gestor@saipbi.local` e `operador@saipbi.local`, com senha de desenvolvimento definida no seeder. Altere as senhas antes de qualquer uso fora do ambiente local.
 
-### Relatório comercial
+---
 
-`GET /vendas/relatorio?inicio&fim` (Administrador e Gestor; sem datas, últimos 30 dias; até 366 dias) alimenta a Visão Geral Comercial, Vendas por Período e Desempenho por Vendedor. Traz indicadores do período (vendas registradas, faturamento bruto, ticket médio, clientes identificados, estornos à parte), a comparação com o período anterior de mesmo tamanho, o faturamento de cada dia (dias sem venda zerados), vendedores (usuário que registrou a venda; não há cadastro de vendedores nem metas), os 10 produtos e os 5 clientes de maior faturamento e as últimas vendas. A tela de Pedidos, que era só demonstração, foi removida: no sistema a venda registrada é o pedido.
+## Configuração
 
-`GET /vendas/abc?dimensao=PRODUTO|CLIENTE|VENDEDOR&inicio&fim` (Administrador e Gestor) é a Curva ABC comercial: classifica pelo faturamento das vendas registradas, com os mesmos limites da curva de estoque (`ANALYTICS.ABC_LIMITE_A/B`) e a mesma janela padrão (`ANALYTICS.JANELA_HISTORICO_DIAS`). Só entra quem teve venda no período; vendas sem cliente (ou sem usuário) ficam fora da curva e aparecem em `nao_identificado`.
+Crie um arquivo `.env` na raiz do backend com base no `.env.example`:
 
-### Estilo das respostas da IA
-
-Os três usos da IA (relatório comercial, assistente de estoque e explicação de recomendação) recebem as mesmas regras de redação de `services/iaEstilo.js`: frases curtas e diretas, números citados com unidade ou em reais, ações começando por verbo, listas da maior para a menor prioridade e no máximo dois trechos grifados com `**negrito**`. O front exibe esses trechos grifados e destaca a recomendação principal.
-
-### Simular acesso (somente leitura)
-
-`POST /usuarios/:id/simular` (Administrador) devolve um token de 1 hora para ver o sistema como outro usuário ativo da mesma empresa (Gestor ou Operador). Com esse token o usuário é o simulado, com as permissões dele, mas o middleware de autenticação recusa qualquer escrita (só GET) com 403. `/auth/me` informa `simulacao` (quem simula e quando expira). O token deixa de valer se o Administrador for inativado ou perder o perfil. O início fica na auditoria (`USUARIO.SIMULAR`).
-
-### Inventário por contagem
-
-Tabelas `inventario` e `item_inventario` (migration `20261211120000-inventario`). Rotas em `/inventarios`:
-
-| Rota | Quem | O que faz |
+| Variável | Exemplo | Finalidade |
 |---|---|---|
-| `GET /inventarios`, `GET /inventarios/:id` | todos | Lista e detalhe. Com o inventário aberto, o Operador recebe a contagem cega (sem saldo do sistema, diferença ou acurácia). |
-| `POST /inventarios` | gestão | Abre com `escopo` TODOS, CATEGORIA (`categoria_id`) ou PRODUTOS (`produto_ids`). Um aberto por empresa (índice único). |
-| `POST /inventarios/:id/contagens` | todos | `{ itens: [{ produto_id, quantidade }] }`. Guarda o saldo do sistema no momento da contagem. |
-| `POST /inventarios/:id/decisoes` | gestão | `{ itens: [{ produto_id, decisao: APROVAR \| MANTER \| RECONTAR }] }`. Aprovar lança `contada − saldo na contagem` como ajuste com motivo Contagem (chave idempotente por item), sobre o saldo atual. Erros por item voltam em `erros`. |
-| `POST /inventarios/:id/fechar` | gestão | Exige decisão em toda contagem; não contados viram NAO_CONTADO. Grava o resumo: acurácia (% de contagens iguais ao sistema), diferença em unidades e em valor de custo. |
-| `POST /inventarios/:id/cancelar` | gestão | Só sem ajuste aprovado; não mexe no estoque. |
+| `PORT` | `3000` | Porta da API |
+| `ORIGIN` | `http://localhost:5173` | Origem aceita pelo CORS (endereço exato do frontend) |
+| `NODE_ENV` | `development` | Ambiente de execução |
+| `DB_HOST` / `DB_PORT` | `localhost` / `3306` | Servidor MySQL |
+| `DB_USER` / `DB_PASSWORD` | `saipbi` / `troque-esta-senha` | Credenciais do banco |
+| `DB_NAME` | `Saipbi` | Banco principal |
+| `JWT_SECRET` | `gere-um-segredo-longo-e-aleatorio` | Assinatura dos tokens |
+| `JWT_EXPIRES_IN` | `1d` | Validade do token |
+| `BCRYPT_ROUNDS` | `10` | Custo do hash de senha |
+| `SEED_EMPRESA_DOCUMENTO` | `00000000000191` | Empresa alvo do seeder de desenvolvimento |
+| `OPENROUTER_API_KEY` | vazio | Chave do provedor de IA (opcional) |
+| `OPENROUTER_MODEL` | `modelo-a:free,modelo-b:free` | Modelos tentados em ordem |
+| `IA_MODO_DEMO` | `false` | Dados sintéticos para a IA (só com `NODE_ENV=development`) |
 
-Cada passo fica na auditoria (`INVENTARIO.ABRIR`, `CONTAR`, `DECIDIR`, `FECHAR`, `CANCELAR`).
+As variáveis `SEED_ADMIN_*` constam do `.env.example`, mas o seeder atual não as lê: os usuários iniciais são fixos (ver [Seeders](#seeders)).
+
+Opcionais: `DB_POOL_MAX` (tamanho do pool), `SQL_LOG=true` (log das consultas) e `DB_NAME_TEST` (banco de testes, que precisa terminar em `_test`).
+
+No frontend, basta `VITE_API_URL=http://localhost:3000`; o prefixo `/api/v1` é acrescentado automaticamente.
+
+Nunca versione o `.env` com valores reais.
+
+---
+
+## Execução com Docker
+
+Na pasta que contém os dois repositórios (`Backend_SAIPBI` e `Frontend_SAIPBI`) há um `docker-compose.yml` que sobe **MySQL + API + interface**:
+
+```bash
+# Copie o modelo e preencha senhas e segredo JWT
+cp .env.docker.example .env
+
+# Construa e suba os containers
+docker compose up -d --build
+```
+
+| Serviço | Endereço |
+|---|---|
+| Interface (Nginx) | http://localhost:8080 |
+| API | http://localhost:3000/api/v1 |
+| MySQL | localhost:3307 |
+
+Ao iniciar, o container da API (`Dockerfile` e `docker-entrypoint.sh` deste repositório) aplica as migrations e os seeders automaticamente (ambos idempotentes). `RUN_MIGRATIONS=false` e `RUN_SEED=false` desligam essas etapas. Para carregar os dados sintéticos de demonstração, use `RUN_SEED_DEV=true` com `NODE_ENV=development` no `.env`.
+
+---
+
+## Módulos do Sistema
+
+Após o login, o usuário escolhe o módulo de trabalho (**Comercial** ou **Estoque**). Os menus e as telas exibidos dependem do perfil.
+
+---
+
+### Comercial
+
+#### Visão Geral
+
+Indicadores do período (vendas, faturamento, ticket médio, clientes identificados e estornos), comparação com o período anterior e faturamento diário.
+
+#### Vendas e Nova Venda
+
+Registro de venda com um ou mais itens (até 100), cliente opcional e baixa imediata do estoque. O botão de confirmação usa uma chave de idempotência: reenviar a mesma venda não gera lançamento duplicado. A lista de vendas permite consultar o detalhe e, para a gestão, **estornar** a venda com motivo.
+
+#### Clientes, Produtos e Categorias
+
+Cadastros compartilhados com o módulo de Estoque. Todos os perfis consultam; Administrador e Gestor incluem, editam e inativam.
+
+#### Relatórios
+
+| Relatório | Descrição |
+|---|---|
+| **Vendas por Período** | Faturamento diário, comparação com o período anterior, produtos e clientes de maior faturamento (até 366 dias). |
+| **Desempenho por Vendedor** | Vendas por usuário que registrou a venda. |
+| **Curva ABC Comercial** | Classificação de produtos, clientes ou vendedores pela receita; vendas sem identificação aparecem à parte. |
+| **Relatório com IA** | Análise textual do período gerada a partir dos indicadores calculados pelo sistema. |
+
+---
+
+### Estoque
+
+#### Visão Geral e Painel Executivo
+
+A tela inicial do módulo é o **Dashboard de Estoque** para a gestão e a **Minha Rotina** para o Operador, com o que precisa de atenção no dia. O **Painel Executivo** consolida indicadores de estoque, vendas, compras e riscos do período.
+
+#### Produtos, Categorias e Fornecedores
+
+Cadastro de produtos com SKU, unidade, preço, custo e regras de estoque. Regras vazias **herdam** da categoria e, depois, da empresa; zero é um valor explícito. Cada produto pode ter vários fornecedores, com prazo, lote mínimo, múltiplo de compra, custo e um fornecedor principal.
+
+#### Importar Produtos
+
+Leitura de planilha `.xlsx` ou `.csv` no navegador, com modelo para download. A primeira etapa mostra, por linha, se o produto será **criado**, **atualizado**, ficará **sem alteração** ou tem **erro**; só após a confirmação os dados são gravados. Categorias inexistentes são criadas e o saldo inicial vale apenas para produtos novos.
+
+#### Controle de Estoque e Movimentações
+
+Posição de cada produto (saldo, mínimo, máximo, situação e valor) e o razão de movimentações com filtros por direção, tipo, produto, período e texto. A gestão registra **ajustes** (entrada, saída, contagem ou saldo inicial) com motivo; o motivo `OUTRO` exige observação. Produtos com saldo divergente do razão ficam bloqueados até a reconciliação pelo Administrador.
+
+#### Inventário
+
+| Etapa | Quem | O que acontece |
+|---|---|---|
+| **Abrir** | Gestão | Escopo: todos os produtos, uma categoria ou produtos escolhidos. Apenas um inventário aberto por empresa. |
+| **Contar** | Todos | O Operador faz a contagem **cega**, sem ver o saldo do sistema. |
+| **Decidir** | Gestão | Para cada diferença: aprovar (gera ajuste), manter ou recontar. |
+| **Fechar** | Gestão | Grava o resumo com acurácia e diferença em unidades e em valor. |
+
+#### Sugestão de Compra e Decisões de Reposição
+
+Lista os produtos que precisam de compra, com quantidade, prioridade (**ALTA**, **MÉDIA** ou **BAIXA**), motivos em texto e avisos, além das **próximas reposições** previstas. Cada item pode ser registrado como recomendação, explicado por IA, avaliado e decidido. Os itens aceitos ou ajustados geram pedidos de compra, um por fornecedor. A tela **Decisões de Reposição** mantém o histórico.
+
+#### Compras
+
+Pedidos manuais ou vindos da sugestão. O recebimento pode ser **total ou parcial** (situação `PARCIAL` até receber tudo) e lança as entradas no razão. A gestão pode cancelar pedidos `PEDIDA` ou `PARCIAL`, mantendo o que já foi recebido.
+
+#### Análises
+
+| Tela | Descrição |
+|---|---|
+| **Curva ABC** | Classificação por receita, quantidade ou custo, com limites A e B configuráveis. |
+| **Histórico** | Série diária por produto e da empresa (saldos, entradas, saídas, ajustes e valor), reprocessável. |
+| **Previsão de Demanda** | Compara média de 90 dias, média móvel de 28 dias, sazonal semanal e suavização exponencial, e indica o método de menor erro. |
+| **Central de Alertas** | Ocorrências abertas e resolvidas, com filtros, reconhecimento e sincronização manual. |
+
+O sino no topo da tela mostra os alertas atuais para todos os perfis; tipos exclusivos da gestão (como compra sugerida) não aparecem para o Operador.
+
+---
+
+### Administração
+
+| Tela | Descrição |
+|---|---|
+| **Usuários** | Cadastro, edição, perfil e ativação. A empresa sempre mantém ao menos um Administrador ativo. Permite **simular acesso** como outro usuário (somente leitura, 1 hora). |
+| **Empresa** | Dados cadastrais da empresa. |
+| **Configurações** | Parâmetros por grupo (estoque, compras, análises e risco), como dias de cobertura padrão e limites da curva ABC. |
+| **Auditoria** | Registro de quem fez o quê e quando, com filtros por entidade, ação, usuário, período e texto (Administrador e Gestor). |
+
+---
+
+### Financeiro e RH (demonstração)
+
+As telas de **Financeiro** (contas a pagar e a receber, fluxo de caixa, lançamentos e relatórios) e de **Recursos Humanos** (colaboradores, departamentos, cargos, controle de pessoal e relatórios) são **interfaces demonstrativas** com dados fixos, identificadas por um aviso na própria tela. Não possuem API nem gravam dados.
+
+---
+
+## Perfis de Acesso
+
+| Perfil | Responsabilidade | Principais permissões |
+|---|---|---|
+| **Administrador** | Responsável pela empresa no sistema | Tudo o que o Gestor faz, além de usuários, dados da empresa, parâmetros, reconciliação de saldo e simulação de acesso. |
+| **Gestor** | Estoque, compras e vendas | Cadastros, ajustes, inventário, sugestão e decisões de reposição, compras, relatórios, análises, alertas, auditoria e IA. |
+| **Operador** | Rotina de loja e depósito | Consulta de cadastros e estoque, registro de vendas, recebimento de compras e contagem de inventário. |
+
+---
+
+## Autenticação e Controle de Acesso
+
+- Login com **e-mail e senha**; a API valida a senha com bcrypt e devolve um token **JWT** com validade configurável
+- Com "Lembrar de mim", o token fica no `localStorage`; sem a opção, no `sessionStorage`
+- O `AxiosInstance` anexa o token a todas as requisições e, ao receber **401**, limpa a sessão e volta ao login
+- Rotas do frontend protegidas por **capacidades** do perfil (`src/config/permissions.js`); o menu lateral mostra apenas o que o perfil pode usar
+- A API valida token, usuário ativo, empresa ativa e perfil em cada rota; operações não permitidas respondem **403**
+- Durante a simulação de acesso, uma faixa no topo avisa o Administrador e qualquer escrita é recusada
+- Erros da API chegam como `{ "mensagem": "..." }`, sem detalhes internos
+
+---
+
+## Sugestão de Compra e Inteligência Artificial
+
+O cálculo é feito no backend (`sugestaoCompraService`) para cada produto ativo:
+
+```
+Consumo diário   = vendas líquidas dos últimos 90 dias ÷ dias observados
+Posição          = saldo + compras em trânsito
+Ponto de pedido  = máx(mínimo; segurança + consumo × prazo)
+Estoque alvo     = máx(mínimo; segurança + consumo × (prazo + cobertura)), limitado ao máximo
+Necessidade      = alvo − posição   (somente quando posição ≤ ponto de pedido)
+Quantidade       = necessidade ajustada ao lote mínimo e ao múltiplo do fornecedor
+```
+
+**Exemplo (dados fictícios):** saldo 40, consumo de 3 un/dia, prazo de 10 dias, segurança 15, mínimo 20, cobertura de 15 dias, lote mínimo 24 e múltiplo 12 → ponto de pedido 45, alvo 90, necessidade 50, **quantidade sugerida 60**, prioridade **BAIXA**.
+
+O fluxo de decisão é:
+
+```
+Sugestão calculada (regras)
+        ↓
+Recomendação registrada (retrato + hash + validade de 6 h)
+        ↓
+Explicação por IA (validada) ou por regras (se o provedor falhar)
+        ↓
+Avaliação humana da explicação
+        ↓
+Decisão do gestor: aceitar, ajustar ou rejeitar
+        ↓
+Pedido de compra vinculado à decisão
+```
+
+A chave do OpenRouter fica **somente no servidor**. Sem ela, o sistema continua funcionando: as rotas de IA respondem 503 e as explicações usam o texto gerado por regras.
+
+---
+
+## Referência da API
+
+Todas as rotas ficam sob `/api/v1` e exigem `Authorization: Bearer <token>`, exceto o login. Perfis: **Todos** = Administrador, Gestor e Operador; **Gestão** = Administrador e Gestor; **Admin** = Administrador.
+
+| Grupo | Rotas principais | Acesso |
+|---|---|---|
+| Autenticação | `POST /auth/login`, `GET /auth/me` | Público / Todos |
+| Usuários e perfis | `GET/POST /usuarios`, `GET/PUT /usuarios/:id`, `PUT /usuarios/:id/status`, `POST /usuarios/:id/simular`, `GET /perfis` | Admin (perfis: Todos) |
+| Empresa e parâmetros | `GET/PUT /empresa`, `GET/PUT /parametros`, `GET/PUT /parametros/:chave` | Admin |
+| Cadastros | `/categorias`, `/clientes`, `/fornecedores` (GET, POST, PUT, DELETE lógico) | Consulta: Todos; escrita: Gestão |
+| Produtos | `/produtos`, `/produtos/:id/fornecedores`, `POST /produtos/importar` | Consulta: Todos; escrita: Gestão |
+| Estoque | `GET /estoque/resumo`, `/posicao`, `/movimentacoes`, `/motivos-ajuste` | Todos |
+| Ajustes e saldo | `POST /estoque/ajustes` (Gestão), `POST /estoque/produtos/:id/reconciliar` (Admin) | Gestão / Admin |
+| Análises | `GET /estoque/sugestoes-compra`, `/painel-executivo`, `/historico`, `/abc`, `/previsao`; `POST /estoque/historico/reprocessar` | Gestão |
+| Recomendações | `GET/POST /estoque/recomendacoes`, `POST .../:id/explicacao`, `.../explicacoes/:id/avaliacao`, `.../:id/decisao` | Gestão |
+| Vendas | `GET/POST /vendas`, `GET /vendas/:id`, `/vendas/indicadores` (Todos); `POST /vendas/:id/estornar`, `GET /vendas/relatorio`, `/vendas/abc` (Gestão) | Todos / Gestão |
+| Compras | `GET /compras`, `/compras/:id`, `POST /compras/:id/receber` (Todos); `POST /compras`, `/compras/da-sugestao`, `/compras/:id/cancelar` (Gestão) | Todos / Gestão |
+| Inventário | `GET /inventarios`, `/:id`, `POST /:id/contagens` (Todos); `POST /inventarios`, `/:id/decisoes`, `/:id/fechar`, `/:id/cancelar` (Gestão) | Todos / Gestão |
+| Alertas | `GET /alertas` (Todos); `GET /alertas/ocorrencias`, `POST /alertas/sincronizar`, `POST /alertas/:id/reconhecer` (Gestão) | Todos / Gestão |
+| Auditoria | `GET /auditoria` | Gestão |
+| IA | `GET /ia/comercial/contexto`, `POST /ia/comercial/relatorio`, `GET /ia/estoque/contexto`, `POST /ia/estoque/perguntar` | Gestão |
+
+São **88 endpoints** no total. Erros seguem o formato `{ "mensagem": "..." }` com os códigos 400 (validação), 401 (sem autenticação), 403 (perfil ou simulação), 404 (inexistente ou de outra empresa), 409 (conflito de regra ou duplicidade), 413 (corpo excessivo), 503 (IA indisponível) e 500 (erro interno, sem detalhes). O corpo JSON é limitado a 100 kB (1 MB em `/produtos/importar`).
+
+---
+
+## Regras de Negócio
+
+### Regras de estoque herdadas
+
+Mínimo, máximo, segurança e dias de cobertura seguem **produto → categoria → empresa**: `NULL` herda do nível acima e zero é explícito. A empresa define `ESTOQUE.ESTOQUE_MINIMO_PADRAO`, `ESTOQUE.ESTOQUE_SEGURANCA_PADRAO` e `ESTOQUE.DIAS_COBERTURA_PADRAO`; não há máximo de empresa. As respostas de produto trazem `regras_estoque` com o valor efetivo e a origem. Alterações que deixariam um máximo efetivo menor que o mínimo ou a segurança são recusadas.
+
+### Saldo × razão
+
+`produto.estoque_atual` é um cache; a fonte da verdade é a soma de `movimentacao_estoque`. A posição traz `saldo_razao` e `divergencia`; produto divergente fica fora da sugestão de compra (em `bloqueados`), não aceita ajuste nem venda e gera o alerta `SALDO_DIVERGENTE`. Só o Administrador reconcilia, com registro na auditoria.
+
+### Ajustes de estoque
+
+`POST /estoque/ajustes` recebe `{ produto_id, operacao, quantidade, motivo, observacao, chave_idempotencia }`:
+
+- **Operações:** `ENTRADA`, `SAIDA` e `CONTAGEM` (lança a diferença) viram `AJUSTE`; `SALDO_INICIAL` vira `INVENTARIO_INICIAL` e só vale para produto sem movimentações.
+- **Motivo:** obrigatório fora do saldo inicial (lista em `GET /estoque/motivos-ajuste`); `OUTRO` exige observação.
+- **Bloqueios (409):** produto inativo, saldo negativo (salvo com `ESTOQUE.PERMITIR_SALDO_NEGATIVO=true`), contagem igual ao saldo e saldo divergente.
+- **Idempotência:** a chave (8 a 64 caracteres) é única por empresa; reenviar devolve o lançamento original com `repetido: true` e status 200.
+- **Transação:** produto bloqueado (`FOR UPDATE`), lançamento, saldo e auditoria gravados juntos.
+
+### Vendas e compras
+
+A venda bloqueia os produtos, confere saldo e razão, grava `saida`/`item_saida`, lança `SAIDA_VENDA` e é idempotente. O estorno (Gestão, com motivo) lança `ESTORNO_VENDA` uma única vez. O recebimento de compra pode ser **total ou parcial**: cada item recebido gera `ENTRADA_COMPRA`, e a compra fica `PARCIAL` até receber tudo, quando passa a `RECEBIDA`. Cancelar uma compra `PARCIAL` mantém o que já entrou e tira o pendente do trânsito.
+
+### Importação de produtos
+
+`POST /produtos/importar` recebe `{ linhas, confirmar }` (até 1.000 linhas). Com `confirmar: false` nada é gravado e cada linha volta como `CRIAR`, `ATUALIZAR`, `SEM_ALTERACAO` ou `ERRO`; com `confirmar: true` as linhas válidas são gravadas numa transação. O SKU identifica o produto (sem diferenciar maiúsculas), célula vazia mantém o valor, categorias inexistentes são criadas e o saldo inicial só vale para produto novo.
+
+### Inventário
+
+Um inventário aberto por empresa, com escopo `TODOS`, `CATEGORIA` ou `PRODUTOS`. O Operador recebe a contagem **cega**. Aprovar uma diferença lança `contada − saldo na contagem` como ajuste com motivo Contagem (idempotente por item). Fechar exige decisão em toda contagem e grava acurácia e diferenças; cancelar só é possível sem ajuste aprovado.
+
+### Alertas
+
+Tipos: `SEM_ESTOQUE`, `ABAIXO_MINIMO`, `ACIMA_MAXIMO`, `COMPRA_SUGERIDA`, `REPOSICAO_PROXIMA` (até 3 dias), `SALDO_DIVERGENTE` e `COMPRA_ATRASADA`. As ocorrências ficam na tabela `alerta`; a chave única `(empresa_id, chave_aberta)` impede duplicidade, inclusive em consultas simultâneas. A verificação roda na consulta ou em `POST /alertas/sincronizar`.
+
+### Previsão de demanda
+
+Sem IA. Compara média de 90 dias (referência), média móvel de 28 dias, sazonal semanal e suavização exponencial (α = 0,3) por avaliação retroativa (MAE, WAPE, viés e erro do total) e indica o de menor erro do total. Horizonte padrão em `ANALYTICS.PERIODO_PREVISAO_DIAS` (máximo de 90 dias).
+
+### Auditoria
+
+Escritas de cadastros, compras, usuários, empresa e parâmetros são registradas pelo middleware `auditar` após a resposta; ajustes, saldo inicial e reconciliação, na mesma transação do lançamento. Chaves como senha, token, secret, api_key e authorization viram `[omitido]` e o JSON é limitado a 8 KB.
+
+### Simulação de acesso
+
+`POST /usuarios/:id/simular` (Admin) devolve um token de 1 hora para ver o sistema como outro usuário ativo da mesma empresa. Com esse token qualquer escrita responde 403; `/auth/me` informa a `simulacao`. O token perde a validade se o Administrador for inativado.
+
+---
+
+## Banco de Dados
+
+- 25 tabelas de negócio criadas por **26 migrations** versionadas em `migrations/`
+- Modelo documentado em [`database.dbml`](database.dbml), gerado do esquema real por `node scripts/export-schema.js` (que também grava `docs/evidencias/schema-real.json`). CHECKs, valores padrão e colunas geradas aparecem como notas: o DBML não é um dump para restauração
+- Chaves estrangeiras com restrição de exclusão; cadastros são inativados, não excluídos
+- Chaves únicas compostas por empresa (SKU, documentos, nomes) e restrições CHECK no razão de movimentações
+
+### Seeders
+
+- `npm run db:seed`: perfis, empresa de demonstração, usuários `admin@`, `gestor@` e `operador@saipbi.local` (senha de desenvolvimento definida no seeder) e parâmetros. Usa `INSERT IGNORE`: repetir não duplica nem sobrescreve valores ajustados.
+- `npm run db:seed:dev`: dados **sintéticos** de 24 meses (5 categorias, 4 fornecedores, 8 clientes e 15 produtos `DEV-…`, com compras, vendas sazonais, estornos e ajustes). Fica em `seeders/dev/`, é bloqueado com `NODE_ENV=production`, é idempotente e `npm run db:seed:dev:undo` remove só o que ele criou.
+
+> Aplique migrations em bases com dados somente após backup. Não use `db:reset` sobre dados a preservar.
+
+---
+
+## Testes
+
+```bash
+npm run test:unit         # testes unitários (sem banco)
+npm run test:isolamento   # integração em MySQL real
+npm run test:evidencias   # integração + relatório em docs/evidencias/testes-integracao.txt
+npm run lint              # verificação de sintaxe de todos os arquivos
+```
+
+- **Unitários** (`tests/unit/`): contratos HTTP e erros da API, cliente do OpenRouter, métodos de previsão e cálculo da sugestão de compra.
+- **Integração** (`tests/integration/`): **apaga e recria** o banco `<DB_NAME>_test` (ou `DB_NAME_TEST`, que precisa terminar em `_test`) pelas migrations e sobe a API real com duas empresas. Cobre isolamento multiempresa (17 consultas, filtros, busca por id, alterações, referências cruzadas e `empresa_id` no corpo), ajustes e idempotência, divergência, auditoria, vendas e estornos, compras e recebimento parcial, inventário, histórico, curva ABC, previsão, alertas, recomendação com explicação e decisão, simulação de acesso e os cenários de reposição do trabalho. O banco principal não é tocado.
+- `node scripts/verify-api-readonly.js`: verifica leituras e rejeições de escrita numa base local, sem alterar dados.
+
+O usuário do banco precisa poder criar e apagar o banco de testes.
+
+---
+
+## Estrutura do Projeto
+
+```
+Backend_SAIPBI/
+├── server.js                         # Conecta ao banco e inicia a API
+├── app.js                            # Express: CORS, JSON, rotas /api/v1, 404 e erros
+├── config/
+│   ├── app.js, auth.js               # Porta, origem e JWT
+│   ├── database.js, config.js        # Conexão (aplicação e sequelize-cli)
+│   └── parametros.js                 # Parâmetros padrão por empresa
+├── routes/                           # Um arquivo por recurso + index.js
+├── middlewares/
+│   ├── auth.js                       # Valida o token, usuário e empresa ativos; bloqueia escrita na simulação
+│   ├── authorize.js                  # Perfis permitidos por rota
+│   ├── validateRequest.js            # Validação de corpo, ids e parâmetros
+│   ├── auditar.js                    # Auditoria das escritas bem-sucedidas
+│   └── errorHandler.js               # Erros padronizados, sem detalhes internos
+├── controllers/                      # Leitura da requisição e formatação da resposta
+├── services/
+│   ├── sugestaoCompraService.js      # Ponto de pedido, alvo, quantidade e prioridade
+│   ├── recomendacaoService.js        # Retrato, explicação, avaliação e decisão
+│   ├── previsaoDemandaService.js     # Métodos estatísticos e avaliação retroativa
+│   ├── alertaService.js              # Ocorrências de alerta
+│   ├── movimentacaoService.js        # Ajustes, saldo inicial e reconciliação
+│   ├── vendaService.js, compraService.js, inventarioService.js
+│   ├── importacaoProdutoService.js   # Importação por planilha
+│   ├── curvaAbcService.js, historicoEstoqueService.js, painelExecutivoService.js
+│   ├── comercialAnalyticsService.js  # Relatório e curva ABC comercial
+│   ├── openRouterService.js          # Cliente do OpenRouter
+│   ├── estoqueIAService.js, contextoIAService.js, iaEstilo.js
+│   └── auditoriaService.js, regrasEstoqueService.js, parametroService.js
+├── models/                           # 25 modelos Sequelize + index.js
+├── migrations/                       # 26 migrations versionadas
+├── seeders/                          # Dados iniciais; dev/ com dados sintéticos
+├── tests/
+│   ├── unit/                         # Testes unitários
+│   └── integration/                  # Testes de integração + apoio.js
+├── utils/                            # AppError, datas e valores
+├── scripts/                          # check-syntax, export-schema, verify-api-readonly
+├── docs/evidencias/                  # Relatórios de testes e esquema exportado
+├── database.dbml                     # Modelo de dados gerado do banco
+├── Dockerfile, docker-entrypoint.sh  # Imagem da API com migrations e seeders
+├── .env.example
+└── README.md
+```
+
+---
+
+## Limitações Conhecidas
+
+- Não há recuperação nem troca de senha pelo próprio usuário (o link da tela de login ainda não tem implementação)
+- O Operador não registra nem solicita ajustes de estoque
+- A verificação de alertas ocorre na consulta ou por sincronização manual, sem agendamento
+- Financeiro e RH são apenas demonstrativos
+- Não há cadastro de vendedores nem metas; o vendedor é o usuário que registrou a venda
+- A sugestão de compra usa o consumo médio de 90 dias; a previsão de demanda é exibida à parte
+- O frontend ainda não possui testes automatizados
+- Não há limitação de tentativas de login nem renovação ou revogação de tokens
+- Os dias são agrupados em UTC nas análises, o que pode deslocar vendas próximas à meia-noite
+
+---
+
+## Equipe
+
+| Integrante | RA |
+|---|---|
+| Karen Sousa Ferreira | 5162774 |
+| Brunno Oliveira Bernardes | 5160915 |
+| Hygor Custódio dos Reis | 5162386 |
+
+**Orientador:** Prof. Arthur Brenno Ribeiro Coelho
+
+---
+
+## Licença
+
+Projeto acadêmico desenvolvido para a disciplina **Projetos Integrados II** da **Universidade de Uberaba — Uberaba/MG (2026)**.

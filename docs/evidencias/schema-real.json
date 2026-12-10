@@ -1,0 +1,4410 @@
+{
+  "data": "2026-12-10",
+  "tables": [
+    "SequelizeMeta",
+    "alerta",
+    "auditoria",
+    "avaliacao_explicacao",
+    "categoria",
+    "cliente",
+    "compra",
+    "decisao_reposicao",
+    "empresa",
+    "entrada",
+    "estoque_diario",
+    "explicacao_recomendacao",
+    "fornecedor",
+    "inventario",
+    "item_compra",
+    "item_entrada",
+    "item_inventario",
+    "item_saida",
+    "movimentacao_estoque",
+    "parametro_sistema",
+    "perfil_acesso",
+    "produto",
+    "produto_fornecedor",
+    "recomendacao_reposicao",
+    "saida",
+    "usuario"
+  ],
+  "columns": [
+    {
+      "tabela": "SequelizeMeta",
+      "coluna": "name",
+      "tipo": "varchar(255)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "tipo",
+      "tipo": "varchar(40)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "severidade",
+      "tipo": "enum('ALTA','MEDIA','BAIXA')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "referencia_tipo",
+      "tipo": "enum('PRODUTO','COMPRA')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "referencia_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "chave",
+      "tipo": "varchar(80)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "chave_aberta",
+      "tipo": "varchar(80)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "status",
+      "tipo": "enum('ABERTO','RESOLVIDO')",
+      "nullable": "NO",
+      "padrao": "ABERTO",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "titulo",
+      "tipo": "varchar(160)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "descricao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "link",
+      "tipo": "varchar(160)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "dados",
+      "tipo": "json",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "primeiro_em",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "ultimo_em",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "verificacoes",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "resolvido_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "reconhecido_por",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "reconhecido_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "observacao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "alerta",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "acao",
+      "tipo": "varchar(60)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "entidade",
+      "tipo": "varchar(40)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "entidade_id",
+      "tipo": "bigint unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "descricao",
+      "tipo": "varchar(255)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "dados",
+      "tipo": "json",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "auditoria",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "explicacao_id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "aderencia",
+      "tipo": "tinyint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "correcao",
+      "tipo": "tinyint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "clareza",
+      "tipo": "tinyint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "sem_invencao",
+      "tipo": "tinyint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "utilidade",
+      "tipo": "tinyint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "comentario",
+      "tipo": "varchar(500)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "nome",
+      "tipo": "varchar(100)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "estoque_minimo_padrao",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "estoque_maximo_padrao",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "estoque_seguranca_padrao",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "categoria",
+      "coluna": "dias_cobertura_padrao",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "nome",
+      "tipo": "varchar(150)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "documento",
+      "tipo": "varchar(20)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "contato",
+      "tipo": "varchar(150)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "cliente",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "fornecedor_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "data_pedido",
+      "tipo": "date",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "data_prevista",
+      "tipo": "date",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "status",
+      "tipo": "enum('PEDIDA','PARCIAL','RECEBIDA','CANCELADA')",
+      "nullable": "NO",
+      "padrao": "PEDIDA",
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "observacao",
+      "tipo": "varchar(500)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "compra",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "recomendacao_id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "decisao",
+      "tipo": "enum('ACEITAR','AJUSTAR','REJEITAR')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "quantidade_decidida",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "motivo",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "compra_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "razao_social",
+      "tipo": "varchar(150)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "nome_fantasia",
+      "tipo": "varchar(150)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "documento",
+      "tipo": "varchar(20)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "email",
+      "tipo": "varchar(120)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "telefone",
+      "tipo": "varchar(20)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "empresa",
+      "coluna": "deleted_at",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "compra_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "data_recebimento",
+      "tipo": "date",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "observacao",
+      "tipo": "varchar(500)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "entrada",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "data",
+      "tipo": "date",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "saldo_inicial",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "inventario",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "compras",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "vendas",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "estornos",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "ajustes",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "saldo_final",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "custo_referencia",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": "0.00",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "valor_final",
+      "tipo": "decimal(16,2)",
+      "nullable": "NO",
+      "padrao": "0.00",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "estoque_diario",
+      "coluna": "processado_em",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "recomendacao_id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "fonte",
+      "tipo": "enum('IA','REGRAS')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "modelo",
+      "tipo": "varchar(100)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "conteudo",
+      "tipo": "json",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "erro",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "duracao_ms",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "razao_social",
+      "tipo": "varchar(150)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "documento",
+      "tipo": "varchar(20)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "contato",
+      "tipo": "varchar(150)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "fornecedor",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "descricao",
+      "tipo": "varchar(120)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "escopo",
+      "tipo": "enum('TODOS','CATEGORIA','PRODUTOS')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "categoria_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "status",
+      "tipo": "enum('ABERTO','FECHADO','CANCELADO')",
+      "nullable": "NO",
+      "padrao": "ABERTO",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "aberto",
+      "tipo": "tinyint unsigned",
+      "nullable": "YES",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "aberto_por",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "aberto_em",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "encerrado_por",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "encerrado_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "observacao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "resumo",
+      "tipo": "json",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "inventario",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "compra_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "quantidade",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "custo_unitario",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_compra",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "entrada_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "item_compra_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "quantidade_recebida",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_entrada",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "inventario_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "status",
+      "tipo": "enum('PENDENTE','CONTADO','RECONTAR','APROVADO','MANTIDO','NAO_CONTADO')",
+      "nullable": "NO",
+      "padrao": "PENDENTE",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "quantidade_contada",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "saldo_na_contagem",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "contagens",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "contado_por",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "contado_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "decidido_por",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "decidido_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "observacao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "movimentacao_id",
+      "tipo": "bigint unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_inventario",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "saida_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "quantidade",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "preco_unitario",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "item_saida",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "tipo",
+      "tipo": "enum('INVENTARIO_INICIAL','ENTRADA_COMPRA','SAIDA_VENDA','ESTORNO_VENDA','AJUSTE')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "quantidade",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "saldo_apos",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "data_hora",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "item_entrada_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "item_saida_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "motivo",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "coluna": "chave_idempotencia",
+      "tipo": "varchar(64)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "chave",
+      "tipo": "varchar(100)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "valor",
+      "tipo": "varchar(255)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "tipo",
+      "tipo": "enum('INTEIRO','DECIMAL','TEXTO','BOOLEANO','HORA')",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "grupo",
+      "tipo": "varchar(50)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "descricao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "parametro_sistema",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "nome",
+      "tipo": "varchar(50)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "descricao",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "perfil_acesso",
+      "coluna": "deleted_at",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "categoria_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "nome",
+      "tipo": "varchar(150)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "sku",
+      "tipo": "varchar(50)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "unidade",
+      "tipo": "varchar(10)",
+      "nullable": "NO",
+      "padrao": "un",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "preco_venda",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "custo",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "estoque_minimo",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "estoque_atual",
+      "tipo": "int",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "estoque_maximo",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "estoque_seguranca",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto",
+      "coluna": "dias_cobertura",
+      "tipo": "int",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "fornecedor_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "prazo_padrao_dias",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "lote_minimo",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "custo",
+      "tipo": "decimal(12,2)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "principal",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "0",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "produto_principal_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "VIRTUAL GENERATED",
+      "geracao": "(case when (`principal` = 1) then `produto_id` else NULL end)"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "coluna": "multiplo_compra",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "id",
+      "tipo": "bigint unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "produto_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "fornecedor_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "versao_formula",
+      "tipo": "varchar(20)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "quantidade_sugerida",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "prioridade",
+      "tipo": "varchar(10)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "dados",
+      "tipo": "json",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "hash_dados",
+      "tipo": "char(64)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "gerada_em",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "valida_ate",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "cliente_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "tipo",
+      "tipo": "enum('VENDA')",
+      "nullable": "NO",
+      "padrao": "VENDA",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "data_hora",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "status",
+      "tipo": "enum('REGISTRADA','CANCELADA')",
+      "nullable": "NO",
+      "padrao": "REGISTRADA",
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "cancelada_em",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "observacao",
+      "tipo": "varchar(500)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "usuario_id",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "chave_idempotencia",
+      "tipo": "varchar(64)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "cancelada_por",
+      "tipo": "int unsigned",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "saida",
+      "coluna": "motivo_cancelamento",
+      "tipo": "varchar(255)",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "PRI",
+      "extra": "auto_increment",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "empresa_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "perfil_id",
+      "tipo": "int unsigned",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "MUL",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "nome",
+      "tipo": "varchar(100)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "email",
+      "tipo": "varchar(100)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "UNI",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "senha",
+      "tipo": "varchar(255)",
+      "nullable": "NO",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "ativo",
+      "tipo": "tinyint(1)",
+      "nullable": "NO",
+      "padrao": "1",
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "created_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "updated_at",
+      "tipo": "datetime",
+      "nullable": "NO",
+      "padrao": "CURRENT_TIMESTAMP",
+      "chave": "",
+      "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+      "geracao": ""
+    },
+    {
+      "tabela": "usuario",
+      "coluna": "deleted_at",
+      "tipo": "datetime",
+      "nullable": "YES",
+      "padrao": null,
+      "chave": "",
+      "extra": "",
+      "geracao": ""
+    }
+  ],
+  "foreignKeys": [
+    {
+      "tabela": "alerta",
+      "nome": "alerta_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "alerta_ibfk_2",
+      "coluna": "reconhecido_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "auditoria_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "auditoria_ibfk_2",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "avaliacao_explicacao_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "avaliacao_explicacao_ibfk_2",
+      "coluna": "explicacao_id",
+      "tabela_ref": "explicacao_recomendacao",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "avaliacao_explicacao_ibfk_3",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "categoria_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "cliente",
+      "nome": "cliente_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "compra",
+      "nome": "compra_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "compra",
+      "nome": "compra_ibfk_2",
+      "coluna": "fornecedor_id",
+      "tabela_ref": "fornecedor",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "decisao_reposicao_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "decisao_reposicao_ibfk_2",
+      "coluna": "recomendacao_id",
+      "tabela_ref": "recomendacao_reposicao",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "decisao_reposicao_ibfk_3",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "decisao_reposicao_ibfk_4",
+      "coluna": "compra_id",
+      "tabela_ref": "compra",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "entrada_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "entrada_ibfk_2",
+      "coluna": "compra_id",
+      "tabela_ref": "compra",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "estoque_diario_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "estoque_diario_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "explicacao_recomendacao_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "explicacao_recomendacao_ibfk_2",
+      "coluna": "recomendacao_id",
+      "tabela_ref": "recomendacao_reposicao",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "explicacao_recomendacao_ibfk_3",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "fornecedor",
+      "nome": "fornecedor_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "inventario_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "inventario_ibfk_2",
+      "coluna": "categoria_id",
+      "tabela_ref": "categoria",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "inventario_ibfk_3",
+      "coluna": "aberto_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "inventario_ibfk_4",
+      "coluna": "encerrado_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "item_compra_ibfk_1",
+      "coluna": "compra_id",
+      "tabela_ref": "compra",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "item_compra_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "fk_item_entrada_item_compra",
+      "coluna": "item_compra_id",
+      "tabela_ref": "item_compra",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "fk_item_entrada_item_compra",
+      "coluna": "produto_id",
+      "tabela_ref": "item_compra",
+      "coluna_ref": "produto_id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "item_entrada_ibfk_1",
+      "coluna": "entrada_id",
+      "tabela_ref": "entrada",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "item_entrada_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "item_inventario_ibfk_1",
+      "coluna": "inventario_id",
+      "tabela_ref": "inventario",
+      "coluna_ref": "id",
+      "exclusao": "CASCADE",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "item_inventario_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "item_inventario_ibfk_3",
+      "coluna": "contado_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "item_inventario_ibfk_4",
+      "coluna": "decidido_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "item_inventario_ibfk_5",
+      "coluna": "movimentacao_id",
+      "tabela_ref": "movimentacao_estoque",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "item_saida_ibfk_1",
+      "coluna": "saida_id",
+      "tabela_ref": "saida",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "item_saida_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_ibfk_3",
+      "coluna": "item_entrada_id",
+      "tabela_ref": "item_entrada",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "RESTRICT"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_ibfk_4",
+      "coluna": "item_saida_id",
+      "tabela_ref": "item_saida",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "RESTRICT"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_usuario_id_foreign_idx",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "parametro_sistema_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "produto",
+      "nome": "produto_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "produto",
+      "nome": "produto_ibfk_2",
+      "coluna": "categoria_id",
+      "tabela_ref": "categoria",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "produto_fornecedor_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "produto_fornecedor_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "produto_fornecedor_ibfk_3",
+      "coluna": "fornecedor_id",
+      "tabela_ref": "fornecedor",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "recomendacao_reposicao_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "recomendacao_reposicao_ibfk_2",
+      "coluna": "produto_id",
+      "tabela_ref": "produto",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "recomendacao_reposicao_ibfk_3",
+      "coluna": "fornecedor_id",
+      "tabela_ref": "fornecedor",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "recomendacao_reposicao_ibfk_4",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "SET NULL",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_cancelada_por_foreign_idx",
+      "coluna": "cancelada_por",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_ibfk_2",
+      "coluna": "cliente_id",
+      "tabela_ref": "cliente",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_usuario_id_foreign_idx",
+      "coluna": "usuario_id",
+      "tabela_ref": "usuario",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "usuario_ibfk_1",
+      "coluna": "empresa_id",
+      "tabela_ref": "empresa",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "usuario_ibfk_2",
+      "coluna": "perfil_id",
+      "tabela_ref": "perfil_acesso",
+      "coluna_ref": "id",
+      "exclusao": "RESTRICT",
+      "atualizacao": "CASCADE"
+    }
+  ],
+  "indexes": [
+    {
+      "tabela": "SequelizeMeta",
+      "nome": "name",
+      "nao_unico": 0,
+      "coluna": "name"
+    },
+    {
+      "tabela": "SequelizeMeta",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "name"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "ix_alerta_empresa_primeiro",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "ix_alerta_empresa_primeiro",
+      "nao_unico": 1,
+      "coluna": "primeiro_em"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "ix_alerta_empresa_status",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "ix_alerta_empresa_status",
+      "nao_unico": 1,
+      "coluna": "status"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "ix_alerta_empresa_status",
+      "nao_unico": 1,
+      "coluna": "tipo"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "reconhecido_por",
+      "nao_unico": 1,
+      "coluna": "reconhecido_por"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "uq_alerta_aberto",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "alerta",
+      "nome": "uq_alerta_aberto",
+      "nao_unico": 0,
+      "coluna": "chave_aberta"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "idx_auditoria_empresa_data",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "idx_auditoria_empresa_data",
+      "nao_unico": 1,
+      "coluna": "created_at"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "idx_auditoria_entidade",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "idx_auditoria_entidade",
+      "nao_unico": 1,
+      "coluna": "entidade"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "idx_auditoria_entidade",
+      "nao_unico": 1,
+      "coluna": "entidade_id"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "auditoria",
+      "nome": "usuario_id",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "empresa_id",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "uq_avaliacao_explicacao_usuario",
+      "nao_unico": 0,
+      "coluna": "explicacao_id"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "uq_avaliacao_explicacao_usuario",
+      "nao_unico": 0,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "usuario_id",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "idx_categoria_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "uq_categoria_empresa_nome",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "uq_categoria_empresa_nome",
+      "nao_unico": 0,
+      "coluna": "nome"
+    },
+    {
+      "tabela": "cliente",
+      "nome": "idx_cliente_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "cliente",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "cliente",
+      "nome": "uq_cliente_empresa_documento",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "cliente",
+      "nome": "uq_cliente_empresa_documento",
+      "nao_unico": 0,
+      "coluna": "documento"
+    },
+    {
+      "tabela": "compra",
+      "nome": "fornecedor_id",
+      "nao_unico": 1,
+      "coluna": "fornecedor_id"
+    },
+    {
+      "tabela": "compra",
+      "nome": "idx_compra_data_pedido",
+      "nao_unico": 1,
+      "coluna": "data_pedido"
+    },
+    {
+      "tabela": "compra",
+      "nome": "idx_compra_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "compra",
+      "nome": "idx_compra_status_prevista",
+      "nao_unico": 1,
+      "coluna": "status"
+    },
+    {
+      "tabela": "compra",
+      "nome": "idx_compra_status_prevista",
+      "nao_unico": 1,
+      "coluna": "data_prevista"
+    },
+    {
+      "tabela": "compra",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "compra_id",
+      "nao_unico": 1,
+      "coluna": "compra_id"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "idx_decisao_empresa_data",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "idx_decisao_empresa_data",
+      "nao_unico": 1,
+      "coluna": "created_at"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "uq_decisao_recomendacao",
+      "nao_unico": 0,
+      "coluna": "recomendacao_id"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "usuario_id",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "empresa",
+      "nome": "documento",
+      "nao_unico": 0,
+      "coluna": "documento"
+    },
+    {
+      "tabela": "empresa",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "compra_id",
+      "nao_unico": 1,
+      "coluna": "compra_id"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "idx_entrada_data_recebimento",
+      "nao_unico": 1,
+      "coluna": "data_recebimento"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "idx_entrada_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "entrada",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "ix_estoque_diario_empresa_data",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "ix_estoque_diario_empresa_data",
+      "nao_unico": 1,
+      "coluna": "data"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "uq_estoque_diario_produto_data",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "uq_estoque_diario_produto_data",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "uq_estoque_diario_produto_data",
+      "nao_unico": 0,
+      "coluna": "data"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "empresa_id",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "idx_explicacao_recomendacao",
+      "nao_unico": 1,
+      "coluna": "recomendacao_id"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "explicacao_recomendacao",
+      "nome": "usuario_id",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "fornecedor",
+      "nome": "idx_fornecedor_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "fornecedor",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "fornecedor",
+      "nome": "uq_fornecedor_empresa_documento",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "fornecedor",
+      "nome": "uq_fornecedor_empresa_documento",
+      "nao_unico": 0,
+      "coluna": "documento"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "aberto_por",
+      "nao_unico": 1,
+      "coluna": "aberto_por"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "categoria_id",
+      "nao_unico": 1,
+      "coluna": "categoria_id"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "encerrado_por",
+      "nao_unico": 1,
+      "coluna": "encerrado_por"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "uq_inventario_um_aberto",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "uq_inventario_um_aberto",
+      "nao_unico": 0,
+      "coluna": "aberto"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "uq_item_compra_compra_produto",
+      "nao_unico": 0,
+      "coluna": "compra_id"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "uq_item_compra_compra_produto",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "uq_item_compra_id_produto",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "uq_item_compra_id_produto",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "fk_item_entrada_item_compra",
+      "nao_unico": 1,
+      "coluna": "item_compra_id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "fk_item_entrada_item_compra",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "uq_item_entrada_entrada_item_compra",
+      "nao_unico": 0,
+      "coluna": "entrada_id"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "uq_item_entrada_entrada_item_compra",
+      "nao_unico": 0,
+      "coluna": "item_compra_id"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "contado_por",
+      "nao_unico": 1,
+      "coluna": "contado_por"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "decidido_por",
+      "nao_unico": 1,
+      "coluna": "decidido_por"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "movimentacao_id",
+      "nao_unico": 1,
+      "coluna": "movimentacao_id"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "uq_item_inventario_produto",
+      "nao_unico": 0,
+      "coluna": "inventario_id"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "uq_item_inventario_produto",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "uq_item_saida_saida_produto",
+      "nao_unico": 0,
+      "coluna": "saida_id"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "uq_item_saida_saida_produto",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "idx_mov_produto_data",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "idx_mov_produto_data",
+      "nao_unico": 1,
+      "coluna": "data_hora"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "idx_movimentacao_estoque_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "movimentacao_estoque_usuario_id_foreign_idx",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "uq_mov_empresa_chave_idempotencia",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "uq_mov_empresa_chave_idempotencia",
+      "nao_unico": 0,
+      "coluna": "chave_idempotencia"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "uq_mov_item_entrada",
+      "nao_unico": 0,
+      "coluna": "item_entrada_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "uq_mov_item_saida_tipo",
+      "nao_unico": 0,
+      "coluna": "item_saida_id"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "uq_mov_item_saida_tipo",
+      "nao_unico": 0,
+      "coluna": "tipo"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "idx_parametro_grupo",
+      "nao_unico": 1,
+      "coluna": "grupo"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "idx_parametro_sistema_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "uq_parametro_empresa_chave",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "parametro_sistema",
+      "nome": "uq_parametro_empresa_chave",
+      "nao_unico": 0,
+      "coluna": "chave"
+    },
+    {
+      "tabela": "perfil_acesso",
+      "nome": "nome",
+      "nao_unico": 0,
+      "coluna": "nome"
+    },
+    {
+      "tabela": "perfil_acesso",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "produto",
+      "nome": "categoria_id",
+      "nao_unico": 1,
+      "coluna": "categoria_id"
+    },
+    {
+      "tabela": "produto",
+      "nome": "idx_produto_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "produto",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "produto",
+      "nome": "uq_produto_empresa_sku",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "produto",
+      "nome": "uq_produto_empresa_sku",
+      "nao_unico": 0,
+      "coluna": "sku"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "fornecedor_id",
+      "nao_unico": 1,
+      "coluna": "fornecedor_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "idx_produto_fornecedor_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "uq_pf_um_principal_por_produto",
+      "nao_unico": 0,
+      "coluna": "produto_principal_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "uq_produto_fornecedor",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "uq_produto_fornecedor",
+      "nao_unico": 0,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "uq_produto_fornecedor",
+      "nao_unico": 0,
+      "coluna": "fornecedor_id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "fornecedor_id",
+      "nao_unico": 1,
+      "coluna": "fornecedor_id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "idx_recomendacao_empresa_produto",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "idx_recomendacao_empresa_produto",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "idx_recomendacao_empresa_produto",
+      "nao_unico": 1,
+      "coluna": "gerada_em"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "produto_id",
+      "nao_unico": 1,
+      "coluna": "produto_id"
+    },
+    {
+      "tabela": "recomendacao_reposicao",
+      "nome": "usuario_id",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "cliente_id",
+      "nao_unico": 1,
+      "coluna": "cliente_id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "idx_saida_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "idx_saida_status_data",
+      "nao_unico": 1,
+      "coluna": "status"
+    },
+    {
+      "tabela": "saida",
+      "nome": "idx_saida_status_data",
+      "nao_unico": 1,
+      "coluna": "data_hora"
+    },
+    {
+      "tabela": "saida",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_cancelada_por_foreign_idx",
+      "nao_unico": 1,
+      "coluna": "cancelada_por"
+    },
+    {
+      "tabela": "saida",
+      "nome": "saida_usuario_id_foreign_idx",
+      "nao_unico": 1,
+      "coluna": "usuario_id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "uq_saida_empresa_chave",
+      "nao_unico": 0,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "saida",
+      "nome": "uq_saida_empresa_chave",
+      "nao_unico": 0,
+      "coluna": "chave_idempotencia"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "email",
+      "nao_unico": 0,
+      "coluna": "email"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "idx_usuario_empresa",
+      "nao_unico": 1,
+      "coluna": "empresa_id"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "perfil_id",
+      "nao_unico": 1,
+      "coluna": "perfil_id"
+    },
+    {
+      "tabela": "usuario",
+      "nome": "PRIMARY",
+      "nao_unico": 0,
+      "coluna": "id"
+    }
+  ],
+  "checks": [
+    {
+      "tabela": "alerta",
+      "nome": "ck_alerta_aberto",
+      "expressao": "(((`status` = _utf8mb4\\'ABERTO\\') and (`chave_aberta` = `chave`) and (`resolvido_em` is null)) or ((`status` = _utf8mb4\\'RESOLVIDO\\') and (`chave_aberta` is null) and (`resolvido_em` is not null)))"
+    },
+    {
+      "tabela": "avaliacao_explicacao",
+      "nome": "ck_avaliacao_notas",
+      "expressao": "((`aderencia` between 1 and 5) and (`correcao` between 1 and 5) and (`clareza` between 1 and 5) and (`sem_invencao` between 1 and 5) and (`utilidade` between 1 and 5))"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "ck_categoria_dias_cobertura_padrao",
+      "expressao": "(`dias_cobertura_padrao` between 1 and 365)"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "ck_categoria_estoque_maximo_padrao",
+      "expressao": "(`estoque_maximo_padrao` >= 0)"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "ck_categoria_estoque_minimo_padrao",
+      "expressao": "(`estoque_minimo_padrao` >= 0)"
+    },
+    {
+      "tabela": "categoria",
+      "nome": "ck_categoria_estoque_seguranca_padrao",
+      "expressao": "(`estoque_seguranca_padrao` >= 0)"
+    },
+    {
+      "tabela": "compra",
+      "nome": "ck_compra_data_prevista",
+      "expressao": "(`data_prevista` >= `data_pedido`)"
+    },
+    {
+      "tabela": "decisao_reposicao",
+      "nome": "ck_decisao_quantidade",
+      "expressao": "(((`decisao` = _utf8mb4\\'REJEITAR\\') and (`quantidade_decidida` is null)) or ((`decisao` <> _utf8mb4\\'REJEITAR\\') and (`quantidade_decidida` > 0)))"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "ck_estoque_diario_identidade",
+      "expressao": "(`saldo_final` = (((((`saldo_inicial` + `inventario`) + `compras`) - `vendas`) + `estornos`) + `ajustes`))"
+    },
+    {
+      "tabela": "estoque_diario",
+      "nome": "ck_estoque_diario_sinais",
+      "expressao": "((`inventario` >= 0) and (`compras` >= 0) and (`vendas` >= 0) and (`estornos` >= 0))"
+    },
+    {
+      "tabela": "inventario",
+      "nome": "ck_inventario_aberto",
+      "expressao": "(((`status` = _utf8mb4\\'ABERTO\\') and (`aberto` = 1)) or ((`status` <> _utf8mb4\\'ABERTO\\') and (`aberto` is null)))"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "ck_item_compra_custo",
+      "expressao": "(`custo_unitario` > 0)"
+    },
+    {
+      "tabela": "item_compra",
+      "nome": "ck_item_compra_quantidade",
+      "expressao": "(`quantidade` > 0)"
+    },
+    {
+      "tabela": "item_entrada",
+      "nome": "ck_item_entrada_quantidade",
+      "expressao": "(`quantidade_recebida` > 0)"
+    },
+    {
+      "tabela": "item_inventario",
+      "nome": "ck_item_inventario_contagem",
+      "expressao": "((`quantidade_contada` is null) or ((`quantidade_contada` >= 0) and (`saldo_na_contagem` is not null)))"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "ck_item_saida_preco",
+      "expressao": "(`preco_unitario` > 0)"
+    },
+    {
+      "tabela": "item_saida",
+      "nome": "ck_item_saida_quantidade",
+      "expressao": "(`quantidade` > 0)"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "ck_mov_ajuste_exige_motivo",
+      "expressao": "((`tipo` <> _utf8mb4\\'AJUSTE\\') or ((`motivo` is not null) and (char_length(trim(`motivo`)) > 0)))"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "ck_mov_origem_por_tipo",
+      "expressao": "(((`tipo` = _utf8mb4\\'ENTRADA_COMPRA\\') and (`item_entrada_id` is not null) and (`item_saida_id` is null)) or ((`tipo` in (_utf8mb4\\'SAIDA_VENDA\\',_utf8mb4\\'ESTORNO_VENDA\\')) and (`item_saida_id` is not null) and (`item_entrada_id` is null)) or ((`tipo` in (_utf8mb4\\'INVENTARIO_INICIAL\\',_utf8mb4\\'AJUSTE\\')) and (`item_entrada_id` is null) and (`item_saida_id` is null)))"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "ck_mov_quantidade_nao_zero",
+      "expressao": "(`quantidade` <> 0)"
+    },
+    {
+      "tabela": "movimentacao_estoque",
+      "nome": "ck_mov_sinal_por_tipo",
+      "expressao": "(((`tipo` in (_utf8mb4\\'INVENTARIO_INICIAL\\',_utf8mb4\\'ENTRADA_COMPRA\\',_utf8mb4\\'ESTORNO_VENDA\\')) and (`quantidade` > 0)) or ((`tipo` = _utf8mb4\\'SAIDA_VENDA\\') and (`quantidade` < 0)) or (`tipo` = _utf8mb4\\'AJUSTE\\'))"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_custo_positivo",
+      "expressao": "(`custo` > 0)"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_dias_cobertura",
+      "expressao": "(`dias_cobertura` between 1 and 365)"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_estoque_maximo",
+      "expressao": "(`estoque_maximo` >= 0)"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_estoque_minimo",
+      "expressao": "(`estoque_minimo` >= 0)"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_estoque_seguranca",
+      "expressao": "(`estoque_seguranca` >= 0)"
+    },
+    {
+      "tabela": "produto",
+      "nome": "ck_produto_preco_venda_positivo",
+      "expressao": "(`preco_venda` > 0)"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "ck_pf_custo_positivo",
+      "expressao": "(`custo` > 0)"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "ck_pf_lote_positivo",
+      "expressao": "(`lote_minimo` > 0)"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "ck_pf_multiplo_positivo",
+      "expressao": "(`multiplo_compra` > 0)"
+    },
+    {
+      "tabela": "produto_fornecedor",
+      "nome": "ck_pf_prazo_positivo",
+      "expressao": "(`prazo_padrao_dias` > 0)"
+    },
+    {
+      "tabela": "saida",
+      "nome": "ck_saida_cancelamento_coerente",
+      "expressao": "(((`status` = _utf8mb4\\'CANCELADA\\') and (`cancelada_em` is not null)) or ((`status` = _utf8mb4\\'REGISTRADA\\') and (`cancelada_em` is null)))"
+    }
+  ],
+  "migrations": [
+    {
+      "name": "20260818213242-create-tb-perfis.js"
+    },
+    {
+      "name": "20260818213300-create-empresa.js"
+    },
+    {
+      "name": "20260818213403-create-tb-usuarios.js"
+    },
+    {
+      "name": "20261006120000-rename-perfis-usuarios-para-especificacao.js"
+    },
+    {
+      "name": "20261006120100-create-categoria.js"
+    },
+    {
+      "name": "20261006120200-create-fornecedor.js"
+    },
+    {
+      "name": "20261006120300-create-cliente.js"
+    },
+    {
+      "name": "20261006120400-create-produto.js"
+    },
+    {
+      "name": "20261006120500-create-produto-fornecedor.js"
+    },
+    {
+      "name": "20261006120600-create-parametro-sistema.js"
+    },
+    {
+      "name": "20261006120700-create-compra.js"
+    },
+    {
+      "name": "20261006120800-create-item-compra.js"
+    },
+    {
+      "name": "20261006120900-create-entrada.js"
+    },
+    {
+      "name": "20261006121000-create-item-entrada.js"
+    },
+    {
+      "name": "20261006121100-create-saida.js"
+    },
+    {
+      "name": "20261006121200-create-item-saida.js"
+    },
+    {
+      "name": "20261006121300-create-movimentacao-estoque.js"
+    },
+    {
+      "name": "20261124120000-regras-estoque-herdadas.js"
+    },
+    {
+      "name": "20261207120000-dias-cobertura-herdados.js"
+    },
+    {
+      "name": "20261207130000-auditoria-e-autoria-movimentacao.js"
+    },
+    {
+      "name": "20261208120000-recomendacao-decisao-explicacao.js"
+    },
+    {
+      "name": "20261208130000-avaliacao-explicacao.js"
+    },
+    {
+      "name": "20261209120000-venda-estorno-recebimento-parcial.js"
+    },
+    {
+      "name": "20261209130000-estoque-diario.js"
+    },
+    {
+      "name": "20261210120000-alerta.js"
+    },
+    {
+      "name": "20261211120000-inventario.js"
+    }
+  ],
+  "pending": [],
+  "modelDifferences": [
+    "produto_fornecedor.produto_principal_id: somente no banco (coluna gerada)"
+  ]
+}

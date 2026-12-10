@@ -1,17 +1,94 @@
-// Schema observado em 2026-11-07; origem: information_schema do banco local.
-// Colunas anotadas com a migration 20261124120000 foram acrescentadas à mão e ainda não foram observadas no banco local.
+// Schema observado em 2026-12-10; origem: information_schema do banco local.
 // Colunas geradas e CHECKs são preservados como notas; não executar como migration.
 
+Table SequelizeMeta {
+  name "varchar(255)" [pk, not null]
+  indexes {
+    (name) [name: 'name', unique]
+  }
+}
+
+Table alerta {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  tipo "varchar(40)" [not null]
+  severidade "enum('ALTA','MEDIA','BAIXA')" [not null]
+  referencia_tipo "enum('PRODUTO','COMPRA')" [not null]
+  referencia_id "int unsigned" [not null]
+  chave "varchar(80)" [not null]
+  chave_aberta "varchar(80)"
+  status "enum('ABERTO','RESOLVIDO')" [not null, note: 'DEFAULT ABERTO']
+  titulo "varchar(160)" [not null]
+  descricao "varchar(255)"
+  link "varchar(160)"
+  dados "json"
+  primeiro_em "datetime" [not null]
+  ultimo_em "datetime" [not null]
+  verificacoes "int unsigned" [not null, note: 'DEFAULT 1']
+  resolvido_em "datetime"
+  reconhecido_por "int unsigned"
+  reconhecido_em "datetime"
+  observacao "varchar(255)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_alerta_aberto: (((`status` = _utf8mb4\\\'ABERTO\\\') and (`chave_aberta` = `chave`) and (`resolvido_em` is null)) or ((`status` = _utf8mb4\\\'RESOLVIDO\\\') and (`chave_aberta` is null) and (`resolvido_em` is not null)))'
+  indexes {
+    (empresa_id, primeiro_em) [name: 'ix_alerta_empresa_primeiro']
+    (empresa_id, status, tipo) [name: 'ix_alerta_empresa_status']
+    (reconhecido_por) [name: 'reconhecido_por']
+    (empresa_id, chave_aberta) [name: 'uq_alerta_aberto', unique]
+  }
+}
+
+Table auditoria {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  usuario_id "int unsigned"
+  acao "varchar(60)" [not null]
+  entidade "varchar(40)" [not null]
+  entidade_id "bigint unsigned"
+  descricao "varchar(255)" [not null]
+  dados "json"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  indexes {
+    (empresa_id, created_at) [name: 'idx_auditoria_empresa_data']
+    (empresa_id, entidade, entidade_id) [name: 'idx_auditoria_entidade']
+    (usuario_id) [name: 'usuario_id']
+  }
+}
+
+Table avaliacao_explicacao {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  explicacao_id "bigint unsigned" [not null]
+  usuario_id "int unsigned" [not null]
+  aderencia "tinyint unsigned" [not null]
+  correcao "tinyint unsigned" [not null]
+  clareza "tinyint unsigned" [not null]
+  sem_invencao "tinyint unsigned" [not null]
+  utilidade "tinyint unsigned" [not null]
+  comentario "varchar(500)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_avaliacao_notas: ((`aderencia` between 1 and 5) and (`correcao` between 1 and 5) and (`clareza` between 1 and 5) and (`sem_invencao` between 1 and 5) and (`utilidade` between 1 and 5))'
+  indexes {
+    (empresa_id) [name: 'empresa_id']
+    (explicacao_id, usuario_id) [name: 'uq_avaliacao_explicacao_usuario', unique]
+    (usuario_id) [name: 'usuario_id']
+  }
+}
+
 Table categoria {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
   nome "varchar(100)" [not null]
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  estoque_minimo_padrao "int(11)" [note: 'NULL herda da empresa; migration 20261124120000 (não observada no banco local)']
-  estoque_maximo_padrao "int(11)" [note: 'NULL = sem máximo; migration 20261124120000 (não observada no banco local)']
-  estoque_seguranca_padrao "int(11)" [note: 'NULL herda da empresa; migration 20261124120000 (não observada no banco local)']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  estoque_minimo_padrao "int"
+  estoque_maximo_padrao "int"
+  estoque_seguranca_padrao "int"
+  dias_cobertura_padrao "int"
+  Note: 'ck_categoria_dias_cobertura_padrao: (`dias_cobertura_padrao` between 1 and 365)\nck_categoria_estoque_maximo_padrao: (`estoque_maximo_padrao` >= 0)\nck_categoria_estoque_minimo_padrao: (`estoque_minimo_padrao` >= 0)\nck_categoria_estoque_seguranca_padrao: (`estoque_seguranca_padrao` >= 0)'
   indexes {
     (empresa_id) [name: 'idx_categoria_empresa']
     (empresa_id, nome) [name: 'uq_categoria_empresa_nome', unique]
@@ -19,14 +96,14 @@ Table categoria {
 }
 
 Table cliente {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
   nome "varchar(150)" [not null]
-  documento "varchar(20)" [note: 'DEFAULT NULL']
-  contato "varchar(150)" [note: 'DEFAULT NULL']
+  documento "varchar(20)"
+  contato "varchar(150)"
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
   indexes {
     (empresa_id) [name: 'idx_cliente_empresa']
     (empresa_id, documento) [name: 'uq_cliente_empresa_documento', unique]
@@ -34,16 +111,16 @@ Table cliente {
 }
 
 Table compra {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  fornecedor_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  fornecedor_id "int unsigned" [not null]
   data_pedido "date" [not null]
   data_prevista "date" [not null]
-  status "enum('PEDIDA','RECEBIDA','CANCELADA')" [not null, note: 'DEFAULT \'PEDIDA\'']
-  observacao "varchar(500)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_compra_data_prevista: `data_prevista` >= `data_pedido`'
+  status "enum('PEDIDA','PARCIAL','RECEBIDA','CANCELADA')" [not null, note: 'DEFAULT PEDIDA']
+  observacao "varchar(500)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_compra_data_prevista: (`data_prevista` >= `data_pedido`)'
   indexes {
     (fornecedor_id) [name: 'fornecedor_id']
     (data_pedido) [name: 'idx_compra_data_pedido']
@@ -52,30 +129,49 @@ Table compra {
   }
 }
 
+Table decisao_reposicao {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  recomendacao_id "bigint unsigned" [not null]
+  usuario_id "int unsigned"
+  decisao "enum('ACEITAR','AJUSTAR','REJEITAR')" [not null]
+  quantidade_decidida "int unsigned"
+  motivo "varchar(255)"
+  compra_id "int unsigned"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_decisao_quantidade: (((`decisao` = _utf8mb4\\\'REJEITAR\\\') and (`quantidade_decidida` is null)) or ((`decisao` <> _utf8mb4\\\'REJEITAR\\\') and (`quantidade_decidida` > 0)))'
+  indexes {
+    (compra_id) [name: 'compra_id']
+    (empresa_id, created_at) [name: 'idx_decisao_empresa_data']
+    (recomendacao_id) [name: 'uq_decisao_recomendacao', unique]
+    (usuario_id) [name: 'usuario_id']
+  }
+}
+
 Table empresa {
-  id "int(10) unsigned" [pk, not null, increment]
+  id "int unsigned" [pk, not null, increment]
   razao_social "varchar(150)" [not null]
   nome_fantasia "varchar(150)" [not null]
-  documento "varchar(20)" [note: 'DEFAULT NULL']
-  email "varchar(120)" [note: 'DEFAULT NULL']
-  telefone "varchar(20)" [note: 'DEFAULT NULL']
+  documento "varchar(20)"
+  email "varchar(120)"
+  telefone "varchar(20)"
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  deleted_at "datetime" [note: 'DEFAULT NULL']
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  deleted_at "datetime"
   indexes {
     (documento) [name: 'documento', unique]
   }
 }
 
 Table entrada {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  compra_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  compra_id "int unsigned" [not null]
   data_recebimento "date" [not null]
-  observacao "varchar(500)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
+  observacao "varchar(500)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
   indexes {
     (compra_id) [name: 'compra_id']
     (data_recebimento) [name: 'idx_entrada_data_recebimento']
@@ -83,30 +179,96 @@ Table entrada {
   }
 }
 
+Table estoque_diario {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  data "date" [not null]
+  saldo_inicial "int" [not null, note: 'DEFAULT 0']
+  inventario "int" [not null, note: 'DEFAULT 0']
+  compras "int" [not null, note: 'DEFAULT 0']
+  vendas "int" [not null, note: 'DEFAULT 0']
+  estornos "int" [not null, note: 'DEFAULT 0']
+  ajustes "int" [not null, note: 'DEFAULT 0']
+  saldo_final "int" [not null, note: 'DEFAULT 0']
+  custo_referencia "decimal(12,2)" [not null, note: 'DEFAULT 0.00']
+  valor_final "decimal(16,2)" [not null, note: 'DEFAULT 0.00']
+  processado_em "datetime" [not null]
+  Note: 'ck_estoque_diario_identidade: (`saldo_final` = (((((`saldo_inicial` + `inventario`) + `compras`) - `vendas`) + `estornos`) + `ajustes`))\nck_estoque_diario_sinais: ((`inventario` >= 0) and (`compras` >= 0) and (`vendas` >= 0) and (`estornos` >= 0))'
+  indexes {
+    (empresa_id, data) [name: 'ix_estoque_diario_empresa_data']
+    (produto_id) [name: 'produto_id']
+    (empresa_id, produto_id, data) [name: 'uq_estoque_diario_produto_data', unique]
+  }
+}
+
+Table explicacao_recomendacao {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  recomendacao_id "bigint unsigned" [not null]
+  usuario_id "int unsigned"
+  fonte "enum('IA','REGRAS')" [not null]
+  modelo "varchar(100)"
+  conteudo "json" [not null]
+  erro "varchar(255)"
+  duracao_ms "int unsigned"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  indexes {
+    (empresa_id) [name: 'empresa_id']
+    (recomendacao_id) [name: 'idx_explicacao_recomendacao']
+    (usuario_id) [name: 'usuario_id']
+  }
+}
+
 Table fornecedor {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
   razao_social "varchar(150)" [not null]
   documento "varchar(20)" [not null]
-  contato "varchar(150)" [note: 'DEFAULT NULL']
+  contato "varchar(150)"
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
   indexes {
     (empresa_id) [name: 'idx_fornecedor_empresa']
     (empresa_id, documento) [name: 'uq_fornecedor_empresa_documento', unique]
   }
 }
 
+Table inventario {
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  descricao "varchar(120)" [not null]
+  escopo "enum('TODOS','CATEGORIA','PRODUTOS')" [not null]
+  categoria_id "int unsigned"
+  status "enum('ABERTO','FECHADO','CANCELADO')" [not null, note: 'DEFAULT ABERTO']
+  aberto "tinyint unsigned" [note: 'DEFAULT 1']
+  aberto_por "int unsigned" [not null]
+  aberto_em "datetime" [not null]
+  encerrado_por "int unsigned"
+  encerrado_em "datetime"
+  observacao "varchar(255)"
+  resumo "json"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_inventario_aberto: (((`status` = _utf8mb4\\\'ABERTO\\\') and (`aberto` = 1)) or ((`status` <> _utf8mb4\\\'ABERTO\\\') and (`aberto` is null)))'
+  indexes {
+    (aberto_por) [name: 'aberto_por']
+    (categoria_id) [name: 'categoria_id']
+    (encerrado_por) [name: 'encerrado_por']
+    (empresa_id, aberto) [name: 'uq_inventario_um_aberto', unique]
+  }
+}
+
 Table item_compra {
-  id "int(10) unsigned" [pk, not null, increment]
-  compra_id "int(10) unsigned" [not null]
-  produto_id "int(10) unsigned" [not null]
-  quantidade "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  compra_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  quantidade "int unsigned" [not null]
   custo_unitario "decimal(12,2)" [not null]
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_item_compra_custo: `custo_unitario` > 0\nck_item_compra_quantidade: `quantidade` > 0'
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_item_compra_custo: (`custo_unitario` > 0)\nck_item_compra_quantidade: (`quantidade` > 0)'
   indexes {
     (produto_id) [name: 'produto_id']
     (compra_id, produto_id) [name: 'uq_item_compra_compra_produto', unique]
@@ -115,14 +277,14 @@ Table item_compra {
 }
 
 Table item_entrada {
-  id "int(10) unsigned" [pk, not null, increment]
-  entrada_id "int(10) unsigned" [not null]
-  item_compra_id "int(10) unsigned" [not null]
-  produto_id "int(10) unsigned" [not null]
-  quantidade_recebida "int(10) unsigned" [not null]
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_item_entrada_quantidade: `quantidade_recebida` > 0'
+  id "int unsigned" [pk, not null, increment]
+  entrada_id "int unsigned" [not null]
+  item_compra_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  quantidade_recebida "int unsigned" [not null]
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_item_entrada_quantidade: (`quantidade_recebida` > 0)'
   indexes {
     (item_compra_id, produto_id) [name: 'fk_item_entrada_item_compra']
     (produto_id) [name: 'produto_id']
@@ -130,15 +292,41 @@ Table item_entrada {
   }
 }
 
+Table item_inventario {
+  id "int unsigned" [pk, not null, increment]
+  inventario_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  status "enum('PENDENTE','CONTADO','RECONTAR','APROVADO','MANTIDO','NAO_CONTADO')" [not null, note: 'DEFAULT PENDENTE']
+  quantidade_contada "int"
+  saldo_na_contagem "int"
+  contagens "int unsigned" [not null, note: 'DEFAULT 0']
+  contado_por "int unsigned"
+  contado_em "datetime"
+  decidido_por "int unsigned"
+  decidido_em "datetime"
+  observacao "varchar(255)"
+  movimentacao_id "bigint unsigned"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_item_inventario_contagem: ((`quantidade_contada` is null) or ((`quantidade_contada` >= 0) and (`saldo_na_contagem` is not null)))'
+  indexes {
+    (contado_por) [name: 'contado_por']
+    (decidido_por) [name: 'decidido_por']
+    (movimentacao_id) [name: 'movimentacao_id']
+    (produto_id) [name: 'produto_id']
+    (inventario_id, produto_id) [name: 'uq_item_inventario_produto', unique]
+  }
+}
+
 Table item_saida {
-  id "int(10) unsigned" [pk, not null, increment]
-  saida_id "int(10) unsigned" [not null]
-  produto_id "int(10) unsigned" [not null]
-  quantidade "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  saida_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  quantidade "int unsigned" [not null]
   preco_unitario "decimal(12,2)" [not null]
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_item_saida_preco: `preco_unitario` > 0\nck_item_saida_quantidade: `quantidade` > 0'
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  Note: 'ck_item_saida_preco: (`preco_unitario` > 0)\nck_item_saida_quantidade: (`quantidade` > 0)'
   indexes {
     (produto_id) [name: 'produto_id']
     (saida_id, produto_id) [name: 'uq_item_saida_saida_produto', unique]
@@ -146,36 +334,40 @@ Table item_saida {
 }
 
 Table movimentacao_estoque {
-  id "bigint(20) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  produto_id "int(10) unsigned" [not null]
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
   tipo "enum('INVENTARIO_INICIAL','ENTRADA_COMPRA','SAIDA_VENDA','ESTORNO_VENDA','AJUSTE')" [not null]
-  quantidade "int(11)" [not null]
-  saldo_apos "int(11)" [not null]
-  data_hora "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  item_entrada_id "int(10) unsigned" [note: 'DEFAULT NULL']
-  item_saida_id "int(10) unsigned" [note: 'DEFAULT NULL']
-  motivo "varchar(255)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_mov_ajuste_exige_motivo: `tipo` <> \'AJUSTE\' or `motivo` is not null and char_length(trim(`motivo`)) > 0\nck_mov_origem_por_tipo: `tipo` = \'ENTRADA_COMPRA\' and `item_entrada_id` is not null and `item_saida_id` is null or `tipo` in (\'SAIDA_VENDA\',\'ESTORNO_VENDA\') and `item_saida_id` is not null and `item_entrada_id` is null or `tipo` in (\'INVENTARIO_INICIAL\',\'AJUSTE\') and `item_entrada_id` is null and `item_saida_id` is null\nck_mov_quantidade_nao_zero: `quantidade` <> 0\nck_mov_sinal_por_tipo: `tipo` in (\'INVENTARIO_INICIAL\',\'ENTRADA_COMPRA\',\'ESTORNO_VENDA\') and `quantidade` > 0 or `tipo` = \'SAIDA_VENDA\' and `quantidade` < 0 or `tipo` = \'AJUSTE\''
+  quantidade "int" [not null]
+  saldo_apos "int" [not null]
+  data_hora "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  item_entrada_id "int unsigned"
+  item_saida_id "int unsigned"
+  motivo "varchar(255)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  usuario_id "int unsigned"
+  chave_idempotencia "varchar(64)"
+  Note: 'ck_mov_ajuste_exige_motivo: ((`tipo` <> _utf8mb4\\\'AJUSTE\\\') or ((`motivo` is not null) and (char_length(trim(`motivo`)) > 0)))\nck_mov_origem_por_tipo: (((`tipo` = _utf8mb4\\\'ENTRADA_COMPRA\\\') and (`item_entrada_id` is not null) and (`item_saida_id` is null)) or ((`tipo` in (_utf8mb4\\\'SAIDA_VENDA\\\',_utf8mb4\\\'ESTORNO_VENDA\\\')) and (`item_saida_id` is not null) and (`item_entrada_id` is null)) or ((`tipo` in (_utf8mb4\\\'INVENTARIO_INICIAL\\\',_utf8mb4\\\'AJUSTE\\\')) and (`item_entrada_id` is null) and (`item_saida_id` is null)))\nck_mov_quantidade_nao_zero: (`quantidade` <> 0)\nck_mov_sinal_por_tipo: (((`tipo` in (_utf8mb4\\\'INVENTARIO_INICIAL\\\',_utf8mb4\\\'ENTRADA_COMPRA\\\',_utf8mb4\\\'ESTORNO_VENDA\\\')) and (`quantidade` > 0)) or ((`tipo` = _utf8mb4\\\'SAIDA_VENDA\\\') and (`quantidade` < 0)) or (`tipo` = _utf8mb4\\\'AJUSTE\\\'))'
   indexes {
-    (empresa_id) [name: 'idx_movimentacao_estoque_empresa']
     (produto_id, data_hora) [name: 'idx_mov_produto_data']
+    (empresa_id) [name: 'idx_movimentacao_estoque_empresa']
+    (usuario_id) [name: 'movimentacao_estoque_usuario_id_foreign_idx']
+    (empresa_id, chave_idempotencia) [name: 'uq_mov_empresa_chave_idempotencia', unique]
     (item_entrada_id) [name: 'uq_mov_item_entrada', unique]
     (item_saida_id, tipo) [name: 'uq_mov_item_saida_tipo', unique]
   }
 }
 
 Table parametro_sistema {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
   chave "varchar(100)" [not null]
   valor "varchar(255)" [not null]
   tipo "enum('INTEIRO','DECIMAL','TEXTO','BOOLEANO','HORA')" [not null]
   grupo "varchar(50)" [not null]
-  descricao "varchar(255)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
+  descricao "varchar(255)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
   indexes {
     (grupo) [name: 'idx_parametro_grupo']
     (empresa_id) [name: 'idx_parametro_sistema_empresa']
@@ -184,34 +376,35 @@ Table parametro_sistema {
 }
 
 Table perfil_acesso {
-  id "int(10) unsigned" [pk, not null, increment]
+  id "int unsigned" [pk, not null, increment]
   nome "varchar(50)" [not null]
-  descricao "varchar(255)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  deleted_at "datetime" [note: 'DEFAULT NULL']
+  descricao "varchar(255)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  deleted_at "datetime"
   indexes {
     (nome) [name: 'nome', unique]
   }
 }
 
 Table produto {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  categoria_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  categoria_id "int unsigned" [not null]
   nome "varchar(150)" [not null]
   sku "varchar(50)" [not null]
-  unidade "varchar(10)" [not null, note: 'DEFAULT \'un\'']
+  unidade "varchar(10)" [not null, note: 'DEFAULT un']
   preco_venda "decimal(12,2)" [not null]
   custo "decimal(12,2)" [not null]
-  estoque_minimo "int(11)" [note: 'NULL herda da categoria/empresa; era NOT NULL DEFAULT 0 antes da migration 20261124120000 (não observada no banco local)']
-  estoque_maximo "int(11)" [note: 'NULL herda da categoria; migration 20261124120000 (não observada no banco local)']
-  estoque_seguranca "int(11)" [note: 'NULL herda da categoria/empresa; migration 20261124120000 (não observada no banco local)']
-  estoque_atual "int(11)" [not null, note: 'DEFAULT 0']
+  estoque_minimo "int"
+  estoque_atual "int" [not null, note: 'DEFAULT 0']
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_produto_custo_positivo: `custo` > 0\nck_produto_estoque_minimo: `estoque_minimo` >= 0\nck_produto_preco_venda_positivo: `preco_venda` > 0'
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  estoque_maximo "int"
+  estoque_seguranca "int"
+  dias_cobertura "int"
+  Note: 'ck_produto_custo_positivo: (`custo` > 0)\nck_produto_dias_cobertura: (`dias_cobertura` between 1 and 365)\nck_produto_estoque_maximo: (`estoque_maximo` >= 0)\nck_produto_estoque_minimo: (`estoque_minimo` >= 0)\nck_produto_estoque_seguranca: (`estoque_seguranca` >= 0)\nck_produto_preco_venda_positivo: (`preco_venda` > 0)'
   indexes {
     (categoria_id) [name: 'categoria_id']
     (empresa_id) [name: 'idx_produto_empresa']
@@ -220,19 +413,19 @@ Table produto {
 }
 
 Table produto_fornecedor {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  produto_id "int(10) unsigned" [not null]
-  fornecedor_id "int(10) unsigned" [not null]
-  prazo_padrao_dias "int(10) unsigned" [not null]
-  lote_minimo "int(10) unsigned" [not null, note: 'DEFAULT 1']
-  multiplo_compra "int(10) unsigned" [not null, note: 'DEFAULT 1; CHECK > 0; migration 20261124120000 (não observada no banco local)']
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  fornecedor_id "int unsigned" [not null]
+  prazo_padrao_dias "int unsigned" [not null]
+  lote_minimo "int unsigned" [not null, note: 'DEFAULT 1']
   custo "decimal(12,2)" [not null]
   principal "tinyint(1)" [not null, note: 'DEFAULT 0']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  produto_principal_id "int(10) unsigned" [note: 'DEFAULT NULL; GENERATED case when `principal` = 1 then `produto_id` else NULL end (VIRTUAL GENERATED)']
-  Note: 'ck_pf_custo_positivo: `custo` > 0\nck_pf_lote_positivo: `lote_minimo` > 0\nck_pf_prazo_positivo: `prazo_padrao_dias` > 0'
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  produto_principal_id "int unsigned" [note: 'GENERATED (case when (`principal` = 1) then `produto_id` else NULL end) (VIRTUAL GENERATED)']
+  multiplo_compra "int unsigned" [not null, note: 'DEFAULT 1']
+  Note: 'ck_pf_custo_positivo: (`custo` > 0)\nck_pf_lote_positivo: (`lote_minimo` > 0)\nck_pf_multiplo_positivo: (`multiplo_compra` > 0)\nck_pf_prazo_positivo: (`prazo_padrao_dias` > 0)'
   indexes {
     (fornecedor_id) [name: 'fornecedor_id']
     (empresa_id) [name: 'idx_produto_fornecedor_empresa']
@@ -242,43 +435,65 @@ Table produto_fornecedor {
   }
 }
 
+Table recomendacao_reposicao {
+  id "bigint unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  produto_id "int unsigned" [not null]
+  fornecedor_id "int unsigned"
+  usuario_id "int unsigned"
+  versao_formula "varchar(20)" [not null]
+  quantidade_sugerida "int unsigned" [not null]
+  prioridade "varchar(10)" [not null]
+  dados "json" [not null]
+  hash_dados "char(64)" [not null]
+  gerada_em "datetime" [not null]
+  valida_ate "datetime" [not null]
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  indexes {
+    (fornecedor_id) [name: 'fornecedor_id']
+    (empresa_id, produto_id, gerada_em) [name: 'idx_recomendacao_empresa_produto']
+    (produto_id) [name: 'produto_id']
+    (usuario_id) [name: 'usuario_id']
+  }
+}
+
 Table saida {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  cliente_id "int(10) unsigned" [note: 'DEFAULT NULL']
-  tipo "enum('VENDA')" [not null, note: 'DEFAULT \'VENDA\'']
-  data_hora "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  status "enum('REGISTRADA','CANCELADA')" [not null, note: 'DEFAULT \'REGISTRADA\'']
-  cancelada_em "datetime" [note: 'DEFAULT NULL']
-  observacao "varchar(500)" [note: 'DEFAULT NULL']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  Note: 'ck_saida_cancelamento_coerente: `status` = \'CANCELADA\' and `cancelada_em` is not null or `status` = \'REGISTRADA\' and `cancelada_em` is null'
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  cliente_id "int unsigned"
+  tipo "enum('VENDA')" [not null, note: 'DEFAULT VENDA']
+  data_hora "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  status "enum('REGISTRADA','CANCELADA')" [not null, note: 'DEFAULT REGISTRADA']
+  cancelada_em "datetime"
+  observacao "varchar(500)"
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  usuario_id "int unsigned"
+  chave_idempotencia "varchar(64)"
+  cancelada_por "int unsigned"
+  motivo_cancelamento "varchar(255)"
+  Note: 'ck_saida_cancelamento_coerente: (((`status` = _utf8mb4\\\'CANCELADA\\\') and (`cancelada_em` is not null)) or ((`status` = _utf8mb4\\\'REGISTRADA\\\') and (`cancelada_em` is null)))'
   indexes {
     (cliente_id) [name: 'cliente_id']
     (empresa_id) [name: 'idx_saida_empresa']
     (status, data_hora) [name: 'idx_saida_status_data']
-  }
-}
-
-Table sequelizemeta {
-  name "varchar(255)" [pk, not null]
-  indexes {
-    (name) [name: 'name', unique]
+    (cancelada_por) [name: 'saida_cancelada_por_foreign_idx']
+    (usuario_id) [name: 'saida_usuario_id_foreign_idx']
+    (empresa_id, chave_idempotencia) [name: 'uq_saida_empresa_chave', unique]
   }
 }
 
 Table usuario {
-  id "int(10) unsigned" [pk, not null, increment]
-  empresa_id "int(10) unsigned" [not null]
-  perfil_id "int(10) unsigned" [not null]
+  id "int unsigned" [pk, not null, increment]
+  empresa_id "int unsigned" [not null]
+  perfil_id "int unsigned" [not null]
   nome "varchar(100)" [not null]
   email "varchar(100)" [not null]
   senha "varchar(255)" [not null]
   ativo "tinyint(1)" [not null, note: 'DEFAULT 1']
-  created_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  updated_at "datetime" [not null, note: 'DEFAULT current_timestamp()']
-  deleted_at "datetime" [note: 'DEFAULT NULL']
+  created_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  updated_at "datetime" [not null, note: 'DEFAULT CURRENT_TIMESTAMP']
+  deleted_at "datetime"
   indexes {
     (email) [name: 'email', unique]
     (empresa_id) [name: 'idx_usuario_empresa']
@@ -286,31 +501,63 @@ Table usuario {
   }
 }
 
+Ref: alerta.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: alerta.reconhecido_por > usuario.id [delete: set null, update: cascade]
+Ref: auditoria.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: auditoria.usuario_id > usuario.id [delete: set null, update: cascade]
+Ref: avaliacao_explicacao.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: avaliacao_explicacao.explicacao_id > explicacao_recomendacao.id [delete: restrict, update: cascade]
+Ref: avaliacao_explicacao.usuario_id > usuario.id [delete: restrict, update: cascade]
 Ref: categoria.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: cliente.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: compra.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: compra.fornecedor_id > fornecedor.id [delete: restrict, update: cascade]
+Ref: decisao_reposicao.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: decisao_reposicao.recomendacao_id > recomendacao_reposicao.id [delete: restrict, update: cascade]
+Ref: decisao_reposicao.usuario_id > usuario.id [delete: set null, update: cascade]
+Ref: decisao_reposicao.compra_id > compra.id [delete: set null, update: cascade]
 Ref: entrada.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: entrada.compra_id > compra.id [delete: restrict, update: cascade]
+Ref: estoque_diario.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: estoque_diario.produto_id > produto.id [delete: restrict, update: cascade]
+Ref: explicacao_recomendacao.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: explicacao_recomendacao.recomendacao_id > recomendacao_reposicao.id [delete: restrict, update: cascade]
+Ref: explicacao_recomendacao.usuario_id > usuario.id [delete: set null, update: cascade]
 Ref: fornecedor.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: inventario.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: inventario.categoria_id > categoria.id [delete: set null, update: cascade]
+Ref: inventario.aberto_por > usuario.id [delete: restrict, update: cascade]
+Ref: inventario.encerrado_por > usuario.id [delete: set null, update: cascade]
 Ref: item_compra.compra_id > compra.id [delete: restrict, update: cascade]
 Ref: item_compra.produto_id > produto.id [delete: restrict, update: cascade]
 Ref: item_entrada.(item_compra_id, produto_id) > item_compra.(id, produto_id) [delete: restrict, update: cascade]
 Ref: item_entrada.entrada_id > entrada.id [delete: restrict, update: cascade]
 Ref: item_entrada.produto_id > produto.id [delete: restrict, update: cascade]
+Ref: item_inventario.inventario_id > inventario.id [delete: cascade, update: cascade]
+Ref: item_inventario.produto_id > produto.id [delete: restrict, update: cascade]
+Ref: item_inventario.contado_por > usuario.id [delete: set null, update: cascade]
+Ref: item_inventario.decidido_por > usuario.id [delete: set null, update: cascade]
+Ref: item_inventario.movimentacao_id > movimentacao_estoque.id [delete: restrict, update: cascade]
 Ref: item_saida.saida_id > saida.id [delete: restrict, update: cascade]
 Ref: item_saida.produto_id > produto.id [delete: restrict, update: cascade]
 Ref: movimentacao_estoque.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: movimentacao_estoque.produto_id > produto.id [delete: restrict, update: cascade]
 Ref: movimentacao_estoque.item_entrada_id > item_entrada.id [delete: restrict, update: restrict]
 Ref: movimentacao_estoque.item_saida_id > item_saida.id [delete: restrict, update: restrict]
+Ref: movimentacao_estoque.usuario_id > usuario.id [delete: set null, update: cascade]
 Ref: parametro_sistema.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: produto.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: produto.categoria_id > categoria.id [delete: restrict, update: cascade]
 Ref: produto_fornecedor.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: produto_fornecedor.produto_id > produto.id [delete: restrict, update: cascade]
 Ref: produto_fornecedor.fornecedor_id > fornecedor.id [delete: restrict, update: cascade]
+Ref: recomendacao_reposicao.empresa_id > empresa.id [delete: restrict, update: cascade]
+Ref: recomendacao_reposicao.produto_id > produto.id [delete: restrict, update: cascade]
+Ref: recomendacao_reposicao.fornecedor_id > fornecedor.id [delete: restrict, update: cascade]
+Ref: recomendacao_reposicao.usuario_id > usuario.id [delete: set null, update: cascade]
+Ref: saida.cancelada_por > usuario.id [delete: restrict, update: cascade]
 Ref: saida.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: saida.cliente_id > cliente.id [delete: restrict, update: cascade]
+Ref: saida.usuario_id > usuario.id [delete: restrict, update: cascade]
 Ref: usuario.empresa_id > empresa.id [delete: restrict, update: cascade]
 Ref: usuario.perfil_id > perfil_acesso.id [delete: restrict, update: cascade]
